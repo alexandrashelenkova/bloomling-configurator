@@ -1,0 +1,10 @@
+# dependencies / build (none, but keep it clean)
+node_modules/
+# vercel
+.vercel/
+# os / editor
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.local
