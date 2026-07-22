@@ -107,3 +107,84 @@ checkout; idempotent (guards on `.done`).
 - Its own git repo (separate from the `wireframes/` project). GitHub via
   `gh repo create`, deployed to Vercel as a **new** production project
   (`vercel --prod`), not attached to any existing project.
+
+---
+
+# Revision — wireframe reset + synced personality model (2026-07-22)
+
+Deliberate reversal of the premium visual style. Everything below supersedes the
+design/personality sections above; the pot-preview internals, asset-swap, plants,
+and bowls are unchanged.
+
+## Style reset → wireframe
+- Removed the entire cream/soft/rounded/glow visual language for **page chrome**.
+  New aesthetic: **white background, flat neutral greys** (`--line #e5e5e5`,
+  `--mid #a3a3a3`, `--dark #525252`, `--ink #171717`, `--soft #d4d4d4`), black
+  text, border-radius **0–4px**, no shadows on UI.
+- **The only colour + softness on the page lives inside the pot preview** — the
+  renders/derived shell, warm rim, green projected face, frosted glass, camera-arm
+  beam, and the pot's warm aura. The speech bubble is treated as UI (flat, grey
+  outline, no glow) even though it carries the pot's voice.
+- Order CTA is a plain **black** button; on confirm it inverts to outline
+  ("Reserved ✓ — we'll be in touch"). The celebratory burst is flat **grey**
+  squares (no glow/colour), to respect the "colour only in preview" rule.
+
+## Font — Urbanist, self-hosted (no CDN)
+- Downloaded the Urbanist **variable** woff2 (latin) from Google Fonts to
+  `fonts/urbanist-latin.woff2`. Google serves one variable file covering weights
+  300–700, so a single `@font-face` with `font-weight:300 700` covers the whole
+  range — no per-weight files needed. **No runtime `fonts.googleapis`/`gstatic`
+  reference** anywhere; verified in tests.
+
+## Layout
+- **Single centered column** (`max-width:720px`). Pot preview is the centerpiece.
+- **Removed** the two separate "Choose the bowl" / "Pick a plant" config cards.
+  Replaced with **two compact arrow cyclers attached under the preview**:
+  `‹ Bowl: <name> ›` and `‹ Plant: <name> ›`. Arrows cycle variants (wrap-around)
+  and update the central pot instantly. **Cycling bowl/plant forces the pot ASLEEP**
+  (transparent glass) so the chosen bowl reads clearly.
+- Personality section sits **below** the pot, centered; order CTA at the bottom.
+
+## Canonical personality model (mirror this into the app prototype)
+The single source of truth for the character system. 8 presets, each with the
+universal **Chattiness** slider (quiet ↔ measured ↔ talkative, 3 positions) plus
+1–2 preset-specific sliders. Each slider is 3 positions. The **signature** slider
+(marked `amp`) swaps in an amplified phrase variant at its max position.
+
+| Preset | One-liner | Extra sliders (signature first) |
+|---|---|---|
+| Friendly | Easygoing and always happy to see you | Energy (mellow↔bouncy) |
+| Drama queen | Every little thing is a season finale | Drama level (theatrical↔full opera), Self-pity (stoic↔tragic) |
+| Grump | Grumbles a lot, secretly cares deeply | Crust (soft grump↔yelling at clouds), Hidden warmth (well-hidden↔leaks out) |
+| Calm | Zen and gentle, unbothered by anything | Zen depth (gentle↔nearly monastic) |
+| Cheerful | Sunny, peppy, glass firmly half full | Pep (sunny↔confetti cannon) |
+| Shy | Quiet at first, warms up to you slowly | Openness (barely whispers↔almost comfortable) |
+| Sassy | Quick with a playful little comeback | Bite (playful↔roast mode) |
+| Wise | An old soul who speaks in tiny proverbs | Proverb density (occasional↔every sentence) |
+
+### Phrase model
+- **8 presets × 3 Chattiness levels = 24 base phrases**, each in the preset's
+  voice, warm and quietly magical, with `{p}` = selected plant name substituted
+  live.
+- Plus **1 amplified variant per preset (8 total)**, used when that preset's
+  **signature** slider hits its max position (e.g. Drama level = "full opera" →
+  the "Roll the credits" line). Total **32** hand-written phrases. The signature
+  slider is the one flagged `amp:true` in the data; the second slider (drama/grump)
+  is a flavor dial that does not swap the phrase — keeps the total manageable per
+  the brief's "where it matters most / author judgment".
+- Selecting a preset **wakes** the pot (frost + green face + glow); the projected
+  face expression is driven per-preset via `eyes:{l,r}` transforms (eye tilt/shape),
+  and Chattiness drives the green "talk" dots (0 / 1 slow / 3 fast).
+
+### Face expressions (eye tilt per preset)
+Friendly/Cheerful = soft upward arcs; Drama = wide; Grump = low narrowed; Calm =
+half-lidded level; Shy = small soft; Sassy = side-tilt + one narrowed eye; Wise =
+half-lidded, faint downward.
+
+## Verification (this revision)
+- jsdom: **0 runtime errors**, **38/38** checks — self-hosted `@font-face` with no
+  CDN, black CTA, two cyclers (wrap + keep-asleep), old config blocks gone, exactly
+  8 presets with names/one-liners matching the app, finetune hidden until select,
+  select-wakes, correct slider sets per preset (Drama=3, Sassy=2), per-preset eye
+  expressions, all 24 base phrases + 8 amp phrases non-empty with `{p}` substituted,
+  amp triggers on signature-slider max, talk dots by chattiness, CTA done state.

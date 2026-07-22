@@ -7,165 +7,138 @@
 <meta name="description" content="Configure your Bloomling: a smart plant pot with a quiet, magical AI character." />
 
 <style>
+  /* ---------- Urbanist (self-hosted variable font, no CDN) ---------- */
+  @font-face{
+    font-family:'Urbanist';
+    font-style:normal;
+    font-weight:300 700;
+    font-display:swap;
+    src:url('fonts/urbanist-latin.woff2') format('woff2');
+  }
+
+  /* ---------- wireframe tokens ---------- */
   :root{
-    --cream:#f7f3ec;
-    --cream-2:#f1ebe0;
-    --ink:#3a352e;
-    --ink-soft:#6d665c;
-    --line:#e6ddce;
-    --card:#fffdf8;
-    --accent:#c98a5a;      /* warm terracotta accent */
-    --accent-deep:#b06f42;
-    --glow:#ffd8a1;         /* warm sensor/face glow */
-    --glow-cool:#fff3dc;
-    --shadow:24px 40px 80px -40px rgba(80,60,40,.45);
-    --r:26px;
+    --bg:#ffffff;
+    --line:#e5e5e5;      /* light border */
+    --mid:#a3a3a3;       /* mid grey */
+    --dark:#525252;      /* dark grey text */
+    --ink:#171717;       /* near-black */
+    --soft:#d4d4d4;
     --ease:cubic-bezier(.4,0,.2,1);
+    /* colour ONLY lives inside the pot preview */
+    --glow:#ffd8a1;
   }
 
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    font-family:'Urbanist',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
     color:var(--ink);
-    background:
-      radial-gradient(1200px 700px at 78% -8%, #fdf7ee 0%, rgba(253,247,238,0) 60%),
-      radial-gradient(1000px 800px at -5% 110%, #f2ede1 0%, rgba(242,237,225,0) 55%),
-      var(--cream);
+    background:var(--bg);
     -webkit-font-smoothing:antialiased;
     line-height:1.5;
+    font-weight:400;
     min-height:100vh;
   }
-
-  a{color:inherit}
+  h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+  button{font-family:inherit}
 
   .wrap{
-    max-width:1140px;
+    max-width:720px;
     margin:0 auto;
-    padding:clamp(20px,4vw,44px) clamp(18px,4vw,44px) 80px;
+    padding:clamp(24px,5vw,56px) clamp(16px,4vw,28px) 96px;
   }
 
   /* ---------- header ---------- */
-  header.top{
-    display:flex;align-items:center;justify-content:space-between;
-    gap:16px;margin-bottom:clamp(16px,3vw,34px);
-  }
-  .brand{display:flex;align-items:center;gap:11px;font-weight:600;letter-spacing:.2px}
-  .brand .mark{
-    width:30px;height:30px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #fff, #f0dcc0 55%, #d9a86f);
-    box-shadow:inset 0 0 0 1.5px #e9d4b6, 0 6px 16px -8px rgba(180,120,60,.7);
-    position:relative;flex:0 0 auto;
-  }
-  .brand .mark::after{
-    content:"";position:absolute;inset:0;border-radius:50%;
-    background:radial-gradient(circle at 62% 64%, rgba(201,138,90,.55), transparent 42%);
-  }
-  .brand b{font-size:19px}
-  .brand span{color:var(--ink-soft);font-weight:400;font-size:13px;display:block;margin-top:-3px}
-  .tagline{color:var(--ink-soft);font-size:13.5px;max-width:230px;text-align:right}
-  @media (max-width:620px){.tagline{display:none}}
+  header.top{text-align:center;margin-bottom:clamp(24px,4vw,40px)}
+  header.top h1{font-size:clamp(26px,6vw,34px)}
+  header.top .sub{color:var(--dark);font-size:14px;margin-top:6px}
 
-  /* ---------- layout ---------- */
-  .stage{
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);
-    gap:clamp(20px,3.5vw,54px);
-    align-items:start;
-  }
-  @media (max-width:880px){
-    .stage{grid-template-columns:1fr;gap:8px}
-  }
+  /* ---------- preview block ---------- */
+  .preview{display:flex;flex-direction:column;align-items:center}
 
-  .pot-col{position:sticky;top:24px}
-  @media (max-width:880px){.pot-col{position:static}}
-
-  /* ---------- scene / pot ---------- */
   .scene{
     position:relative;
-    background:
-      radial-gradient(70% 60% at 50% 32%, #fffdf9 0%, rgba(255,253,249,0) 70%),
-      linear-gradient(180deg,#fffdf8,#f4eee2);
+    width:100%;
+    max-width:420px;
+    background:var(--bg);
     border:1px solid var(--line);
-    border-radius:34px;
-    padding:8px 8px 0;
-    box-shadow:var(--shadow);
+    border-radius:4px;
     overflow:hidden;
-    min-height:460px;
+    min-height:440px;
     display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
-    transition:box-shadow .5s var(--ease), background .5s var(--ease);
-  }
-  .scene[data-awake="true"]{
-    background:
-      radial-gradient(60% 55% at 50% 30%, #fff7ea 0%, rgba(255,247,234,0) 72%),
-      linear-gradient(180deg,#fbf4e8,#efe6d6);
   }
 
-  /* speech bubble */
+  /* speech bubble (flat / wireframe, but it's the pot's voice) */
   .bubble{
     position:relative;
-    margin:22px clamp(16px,5%,40px) 6px;
-    background:#fffdf8;
-    border:1px solid var(--line);
-    border-radius:20px;
-    padding:14px 18px;
-    font-size:15px;line-height:1.45;color:var(--ink);
-    box-shadow:0 18px 40px -26px rgba(120,90,50,.55);
-    max-width:420px;
-    opacity:0;transform:translateY(8px) scale(.98);
-    transition:opacity .45s var(--ease), transform .45s var(--ease);
+    margin:20px 18px 4px;
+    background:var(--bg);
+    border:1px solid var(--mid);
+    border-radius:4px;
+    padding:12px 15px;
+    font-size:14.5px;line-height:1.45;color:var(--ink);
+    max-width:360px;
+    opacity:0;transform:translateY(6px);
+    transition:opacity .4s var(--ease), transform .4s var(--ease);
     pointer-events:none;
     z-index:6;
   }
-  .bubble .q{color:var(--accent-deep)}
   .bubble::after{
-    content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%) rotate(45deg);
-    width:16px;height:16px;background:#fffdf8;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
-    border-bottom-right-radius:4px;
+    content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%) rotate(45deg);
+    width:12px;height:12px;background:var(--bg);border-right:1px solid var(--mid);border-bottom:1px solid var(--mid);
   }
-  .scene[data-awake="true"] .bubble{opacity:1;transform:translateY(0) scale(1)}
+  .scene[data-awake="true"] .bubble{opacity:1;transform:translateY(0)}
 
-  .potbox{
-    position:relative;
-    width:min(340px,80vw);
-    height:400px;
-    margin-top:auto;
-  }
+  .potbox{position:relative;width:min(320px,86%);height:380px;margin-top:auto}
 
-  /* outer aura */
+  /* --- everything below here is the POT PREVIEW: colour + softness allowed --- */
+
   .aura{
     position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
-    width:360px;height:360px;border-radius:50%;
-    background:radial-gradient(circle, rgba(255,214,161,.55) 0%, rgba(255,214,161,0) 62%);
-    opacity:.25;filter:blur(6px);
+    width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,214,161,.5) 0%, rgba(255,214,161,0) 62%);
+    opacity:.12;filter:blur(6px);
     transition:opacity .5s var(--ease), transform .5s var(--ease);
     z-index:0;
   }
-  .scene[data-awake="true"] .aura{opacity:.9;transform:translate(-50%,-52%) scale(1.08)}
+  .scene[data-awake="true"] .aura{opacity:.85;transform:translate(-50%,-52%) scale(1.08)}
 
   .layer{position:absolute;left:50%;transform:translateX(-50%)}
 
+  .shell-photo{
+    position:absolute;inset:0;z-index:1;opacity:0;
+    background-size:contain;background-position:center bottom;background-repeat:no-repeat;
+    transition:opacity .45s var(--ease);
+  }
+  .scene.has-photo .shell-photo{opacity:1}
+  .scene.has-photo .base,
+  .scene.has-photo .bowl,
+  .scene.has-photo .cavity,
+  .scene.has-photo .glass,
+  .scene.has-photo .rim{opacity:0}
+
   /* stoneware base */
   .base{
-    bottom:8px;width:230px;height:132px;z-index:2;
+    bottom:8px;width:216px;height:124px;z-index:2;
     border-radius:34px 34px 96px 96px / 26px 26px 78px 78px;
     background:
       radial-gradient(circle at 22% 26%, rgba(0,0,0,.06) 0 1px, transparent 1.6px) 0 0/13px 13px,
       radial-gradient(circle at 68% 62%, rgba(255,255,255,.5) 0 1px, transparent 1.6px) 6px 7px/15px 15px,
       radial-gradient(circle at 40% 80%, rgba(120,90,60,.10) 0 1px, transparent 1.7px) 3px 2px/18px 18px,
       linear-gradient(180deg,#ece1cd,#ddceb2);
-    box-shadow:inset 0 8px 18px -10px rgba(255,255,255,.7), inset 0 -14px 26px -14px rgba(90,66,40,.5), 0 22px 34px -22px rgba(90,66,40,.55);
+    box-shadow:inset 0 8px 18px -10px rgba(255,255,255,.7), inset 0 -14px 26px -14px rgba(90,66,40,.5), 0 22px 30px -22px rgba(90,66,40,.45);
   }
-  .base::before{ /* seam where bowl meets base */
+  .base::before{
     content:"";position:absolute;left:50%;top:-2px;transform:translateX(-50%);
-    width:186px;height:22px;border-radius:50%;
+    width:176px;height:20px;border-radius:50%;
     background:linear-gradient(180deg, rgba(90,66,40,.16), rgba(90,66,40,0));
   }
 
   /* inner ceramic bowl */
   .bowl{
-    bottom:96px;width:206px;height:196px;z-index:3;
-    border-radius:104px 104px 46px 46px / 96px 96px 40px 40px;
+    bottom:92px;width:194px;height:184px;z-index:3;
+    border-radius:98px 98px 44px 44px / 90px 90px 38px 38px;
     background:linear-gradient(180deg, var(--bowl-hi,#f6f2ea) 0%, var(--bowl-hi,#efe9dd) 46%, var(--bowl-lo,#e7dfce) 100%);
     box-shadow:
       inset 0 10px 22px -10px rgba(255,255,255,.75),
@@ -173,17 +146,22 @@
       inset 0 0 0 1px rgba(255,255,255,.14);
     transition:background .55s var(--ease);
   }
-  /* the opening / cavity */
   .cavity{
-    top:6px;width:150px;height:44px;z-index:4;bottom:auto;
+    top:6px;width:142px;height:42px;z-index:4;bottom:auto;
     position:absolute;left:50%;transform:translateX(-50%);
     border-radius:50%;
     background:radial-gradient(ellipse at 50% 30%, #2e2a22 0%, #1c1a15 70%);
     box-shadow:inset 0 6px 12px rgba(0,0,0,.55);
   }
-  /* sensor rim light */
+  .bowl-tint{
+    bottom:92px;width:194px;height:184px;z-index:4;
+    border-radius:98px 98px 44px 44px / 90px 90px 38px 38px;
+    mix-blend-mode:multiply;opacity:0;pointer-events:none;
+    transition:opacity .45s var(--ease);
+  }
+  /* sensor rim light (warm) */
   .rim{
-    top:-1px;width:158px;height:48px;z-index:5;bottom:auto;
+    top:-1px;width:150px;height:46px;z-index:5;bottom:auto;
     position:absolute;left:50%;transform:translateX(-50%);
     border-radius:50%;
     border:2.5px solid rgba(255,216,161,.65);
@@ -198,9 +176,8 @@
   }
   @keyframes rimpulse{0%,100%{box-shadow:0 0 22px 4px rgba(255,206,140,.55), inset 0 0 14px rgba(255,214,161,.5)}50%{box-shadow:0 0 30px 7px rgba(255,206,140,.8), inset 0 0 18px rgba(255,214,161,.7)}}
 
-  /* plant */
   .plant{
-    bottom:120px;width:220px;height:250px;z-index:6;
+    bottom:114px;width:210px;height:238px;z-index:6;
     display:flex;align-items:flex-end;justify-content:center;
     pointer-events:none;
     transition:opacity .3s var(--ease), transform .3s var(--ease);
@@ -209,8 +186,8 @@
 
   /* PDLC glass shell */
   .glass{
-    bottom:92px;width:238px;height:214px;z-index:7;
-    border-radius:118px 118px 52px 52px / 108px 108px 44px 44px;
+    bottom:88px;width:224px;height:202px;z-index:7;
+    border-radius:112px 112px 50px 50px / 102px 102px 42px 42px;
     background:linear-gradient(150deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 30%, rgba(255,255,255,.10) 100%);
     border:1px solid rgba(255,255,255,.35);
     box-shadow:inset 0 2px 12px rgba(255,255,255,.4), inset 0 -10px 30px -10px rgba(120,110,90,.18);
@@ -219,7 +196,6 @@
     transition:background .5s var(--ease), backdrop-filter .5s var(--ease), -webkit-backdrop-filter .5s var(--ease), box-shadow .5s var(--ease), border-color .5s var(--ease);
     overflow:hidden;
   }
-  /* glass reflection streak (always subtly present) */
   .glass::before{
     content:"";position:absolute;top:-10%;left:8%;width:44%;height:130%;
     background:linear-gradient(105deg, rgba(255,255,255,.5), rgba(255,255,255,0) 60%);
@@ -233,9 +209,9 @@
     box-shadow:inset 0 2px 16px rgba(255,255,255,.6), 0 0 34px -6px rgba(255,206,140,.55);
   }
 
-  /* face */
+  /* projected face (green) */
   .face{
-    bottom:150px;width:150px;height:80px;z-index:8;
+    bottom:144px;width:150px;height:80px;z-index:8;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     opacity:0;transform:translateX(-50%) scale(.82);
     transition:opacity .5s var(--ease) .05s, transform .5s var(--ease) .05s;
@@ -244,7 +220,7 @@
   .scene[data-awake="true"] .face{opacity:1;transform:translateX(-50%) scale(1)}
   .face svg{overflow:visible}
   .eye{
-    fill:#eafff2;                                   /* projected face reads GREEN (matches reference) */
+    fill:#eafff2;
     filter:drop-shadow(0 0 6px rgba(120,255,170,.95)) drop-shadow(0 0 16px rgba(60,220,130,.6));
     transform-box:fill-box;transform-origin:center;
     transition:transform .4s var(--ease);
@@ -252,7 +228,6 @@
   .scene[data-awake="true"] .eye{animation:blink 6s infinite}
   @keyframes blink{0%,94%,100%{transform:var(--eyeT,none) scaleY(1)}96.5%{transform:var(--eyeT,none) scaleY(.12)}}
 
-  /* talk dots (chattiness) */
   .talk{margin-top:6px;display:flex;gap:5px;justify-content:center;height:8px}
   .talk i{
     width:6px;height:6px;border-radius:50%;background:#8affb0;display:block;
@@ -263,175 +238,117 @@
   .talk i:nth-child(3){animation-delay:.32s}
   @keyframes talkp{0%,100%{opacity:.15;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 
-  /* projector camera arm (physical stalk + lens that projects the face) */
+  /* projector camera arm */
   .arm{position:absolute;inset:0;z-index:9;pointer-events:none}
   .arm svg{width:100%;height:100%;overflow:visible;display:block}
-  .arm-stalk{fill:none;stroke:url(#armgrad);stroke-width:7;stroke-linecap:round;
-    filter:drop-shadow(0 5px 9px rgba(80,60,40,.28))}
+  .arm-stalk{fill:none;stroke:url(#armgrad);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 5px 9px rgba(80,60,40,.28))}
   .arm-head rect{fill:url(#armgrad);stroke:rgba(255,255,255,.5);stroke-width:1}
   .lens{fill:#2b2a26;transition:fill .5s var(--ease), filter .5s var(--ease)}
   .scene[data-awake="true"] .lens{fill:#8bffb4;filter:drop-shadow(0 0 8px rgba(90,240,150,.95))}
   .beam{fill:rgba(130,240,170,.16);opacity:0;transition:opacity .5s var(--ease)}
   .scene[data-awake="true"] .beam{opacity:1}
 
-  /* ---- optional photographic asset layer (see assets/README.md) ----
-     When a matching render exists in assets/, it replaces the drawn shell
-     with zero code change; otherwise the CSS/SVG illustration is used. */
-  .shell-photo{
-    position:absolute;inset:0;z-index:1;opacity:0;
-    background-size:contain;background-position:center bottom;background-repeat:no-repeat;
-    transition:opacity .45s var(--ease);
-  }
-  .scene.has-photo .shell-photo{opacity:1}
-  .scene.has-photo .base,
-  .scene.has-photo .bowl,
-  .scene.has-photo .cavity,
-  .scene.has-photo .glass,
-  .scene.has-photo .rim{opacity:0}   /* photo carries the shell; plant + face stay live vectors */
-  /* derived colour variant: tint overlay clipped to the bowl area */
-  .bowl-tint{
-    bottom:96px;width:206px;height:196px;z-index:4;
-    border-radius:104px 104px 46px 46px / 96px 96px 40px 40px;
-    mix-blend-mode:multiply;opacity:0;pointer-events:none;
-    transition:opacity .45s var(--ease);
-  }
-
-  /* scene footer caption */
+  /* state caption */
   .statecap{
-    width:100%;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--ink-soft);padding:14px 0 16px;opacity:.75;
-    transition:color .4s var(--ease);
+    width:100%;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--mid);padding:12px 0 14px;
   }
-  .statecap b{color:var(--accent-deep);font-weight:600}
+  .statecap b{color:var(--ink);font-weight:600}
 
-  /* ---------- steps ---------- */
-  .steps{display:flex;flex-direction:column;gap:16px}
-  .card{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--r);
-    padding:20px 20px 22px;
-    box-shadow:0 22px 44px -34px rgba(110,85,50,.4);
-    transition:border-color .35s var(--ease), box-shadow .35s var(--ease), transform .35s var(--ease);
+  /* ---------- cyclers (arrow controls attached to preview) ---------- */
+  .cyclers{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    margin-top:16px;
   }
-  .card.active{border-color:#e7c8a6;box-shadow:0 26px 52px -30px rgba(190,130,70,.5)}
-  .chead{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
-  .num{
-    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
-    background:var(--cream-2);border:1px solid var(--line);
+  .cycler{
+    display:inline-flex;align-items:center;gap:2px;
+    border:1px solid var(--mid);border-radius:3px;
+    background:var(--bg);
+  }
+  .cyc-arrow{
+    width:34px;height:36px;border:none;background:none;cursor:pointer;
+    font-size:18px;line-height:1;color:var(--ink);
     display:flex;align-items:center;justify-content:center;
-    font-size:13px;font-weight:600;color:var(--ink-soft);
-    transition:.3s var(--ease);align-self:center;
   }
-  .card.active .num{background:var(--accent);border-color:var(--accent);color:#fff}
-  .chead h3{margin:0;font-size:17px;font-weight:600}
-  .chead p{margin:2px 0 0;font-size:13px;color:var(--ink-soft)}
-  .chead .val{margin-left:auto;font-size:13px;color:var(--accent-deep);font-weight:600;white-space:nowrap;align-self:center}
+  .cyc-arrow:hover{background:#f5f5f5}
+  .cyc-arrow:active{background:var(--line)}
+  .cyc-label{
+    font-size:13.5px;color:var(--dark);padding:0 4px;min-width:118px;text-align:center;
+    white-space:nowrap;
+  }
+  .cyc-label b{color:var(--ink);font-weight:600}
 
-  /* picker carousel */
-  .picker{display:flex;align-items:center;gap:8px}
-  .arrow{
-    flex:0 0 auto;width:34px;height:34px;border-radius:50%;
-    border:1px solid var(--line);background:#fff;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;color:var(--ink-soft);
-    transition:.2s var(--ease);font-size:16px;line-height:1;
-  }
-  .arrow:hover{background:var(--cream-2);color:var(--ink)}
-  .arrow:active{transform:scale(.92)}
-  .arrow:disabled{opacity:.3;cursor:default}
-  .track{
-    display:flex;gap:10px;overflow-x:auto;scroll-behavior:smooth;padding:4px 2px 8px;
-    scrollbar-width:none;flex:1;scroll-snap-type:x mandatory;
-  }
-  .track::-webkit-scrollbar{display:none}
-  .chip{
-    flex:0 0 auto;scroll-snap-align:center;
-    width:86px;border:1.5px solid var(--line);background:#fff;border-radius:18px;
-    padding:12px 8px 10px;cursor:pointer;text-align:center;
-    display:flex;flex-direction:column;align-items:center;gap:8px;
-    transition:.25s var(--ease);color:var(--ink-soft);font-family:inherit;
-  }
-  .chip:hover{border-color:#e7d4bc;transform:translateY(-2px)}
-  .chip[aria-pressed="true"]{
-    border-color:var(--accent);color:var(--ink);
-    box-shadow:0 0 0 3px rgba(201,138,90,.14), 0 14px 24px -18px rgba(190,130,70,.6);
-    transform:translateY(-2px);
-  }
-  .swatch{
-    width:44px;height:44px;border-radius:50%;flex:0 0 auto;
-    box-shadow:inset 0 3px 6px rgba(255,255,255,.6), inset 0 -6px 10px -3px rgba(0,0,0,.22), 0 4px 8px -4px rgba(0,0,0,.25);
-  }
-  .chip .mini{width:46px;height:46px;display:flex;align-items:flex-end;justify-content:center}
-  .chip .mini svg{width:100%;height:100%}
-  .chip small{font-size:12px;line-height:1.15;font-weight:500}
+  /* ---------- personality ---------- */
+  .personality{margin-top:clamp(36px,6vw,52px);text-align:center}
+  .personality h2{font-size:20px}
+  .sec-hint{color:var(--dark);font-size:13.5px;margin:6px 0 20px}
 
-  /* sliders */
-  .slider-row{margin-top:6px}
-  .slider-row + .slider-row{margin-top:20px}
-  .slabel{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);margin-bottom:9px;gap:10px}
-  .slabel .lead{color:var(--ink);font-weight:600}
+  .preset-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:10px;
+    text-align:left;
+  }
+  .preset{
+    border:1px solid var(--soft);
+    border-radius:4px;
+    background:var(--bg);
+    padding:12px 13px;
+    cursor:pointer;
+    transition:border-color .15s var(--ease), background .15s var(--ease), color .15s var(--ease);
+  }
+  .preset:hover{border-color:var(--mid)}
+  .preset .pname{font-weight:600;font-size:14.5px}
+  .preset .pline{font-size:12px;color:var(--dark);margin-top:3px;line-height:1.35}
+  .preset[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .preset[aria-pressed="true"] .pline{color:var(--soft)}
+
+  /* fine-tune sliders */
+  .finetune{margin-top:22px;text-align:left}
+  .finetune[hidden]{display:none}
+  .ft-name{
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);
+    text-align:center;margin-bottom:16px;
+  }
+  .ft-name b{color:var(--ink);font-weight:600}
+  .ft-slider{margin:0 0 18px}
+  .ft-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .ft-label{font-size:13.5px;font-weight:600;color:var(--ink)}
+  .ft-pos{font-size:12px;color:var(--dark)}
   input[type=range]{
-    -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;
-    background:linear-gradient(90deg,var(--cream-2),#eaddc8);outline:none;cursor:pointer;
+    -webkit-appearance:none;appearance:none;width:100%;height:2px;border-radius:0;
+    background:var(--soft);outline:none;cursor:pointer;margin:8px 0;
   }
   input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#fff,#f0dcc0 60%,var(--accent));
-    border:2px solid #fff;box-shadow:0 4px 12px -4px rgba(180,120,60,.7);cursor:pointer;
-    transition:transform .15s var(--ease);
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:3px;
+    background:var(--bg);border:1.5px solid var(--ink);cursor:pointer;
   }
-  input[type=range]::-webkit-slider-thumb:active{transform:scale(1.12)}
   input[type=range]::-moz-range-thumb{
-    width:22px;height:22px;border-radius:50%;border:2px solid #fff;
-    background:radial-gradient(circle at 35% 30%,#fff,#f0dcc0 60%,var(--accent));
-    box-shadow:0 4px 12px -4px rgba(180,120,60,.7);cursor:pointer;
+    width:15px;height:15px;border-radius:3px;background:var(--bg);border:1.5px solid var(--ink);cursor:pointer;
   }
-  input[type=range]:focus-visible{box-shadow:0 0 0 3px rgba(201,138,90,.3)}
-  .ticks{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--ink-soft)}
-  .ticks span{flex:1;text-align:center}
-  .ticks span:first-child{text-align:left}
-  .ticks span:last-child{text-align:right}
-  .ticks span.on{color:var(--accent-deep);font-weight:600}
+  input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .ft-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mid)}
 
-  /* CTA */
-  .cta{
-    display:flex;flex-direction:column;align-items:center;gap:12px;
-    background:linear-gradient(180deg,#fffdf8,#f6efe2);
-    position:relative;
-  }
-  .order{
-    position:relative;overflow:hidden;
-    width:100%;padding:17px 22px;border:none;border-radius:18px;cursor:pointer;
-    background:linear-gradient(180deg,var(--accent),var(--accent-deep));
-    color:#fff;font-size:16px;font-weight:600;letter-spacing:.2px;font-family:inherit;
-    box-shadow:0 16px 30px -14px rgba(176,111,66,.8), inset 0 1px 0 rgba(255,255,255,.35);
-    transition:transform .18s var(--ease), box-shadow .3s var(--ease), background .4s var(--ease);
-  }
-  .order:hover{transform:translateY(-1px);box-shadow:0 20px 34px -14px rgba(176,111,66,.85), inset 0 1px 0 rgba(255,255,255,.35)}
-  .order:active{transform:translateY(1px) scale(.985)}
-  .order .glimmer{position:absolute;inset:0;background:radial-gradient(circle at 50% 120%, rgba(255,231,193,.6), transparent 55%);opacity:0;transition:opacity .5s var(--ease)}
-  .order.done{background:linear-gradient(180deg,#7fa06a,#5f7d4f);cursor:default}
-  .order.done .glimmer{opacity:1}
-  .order .lbl{position:relative;display:inline-flex;align-items:center;gap:9px;justify-content:center;width:100%}
-  .check{
-    width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.25);
-    display:none;align-items:center;justify-content:center;font-size:12px;
-  }
-  .order.done .check{display:inline-flex}
-  .subnote{font-size:12.5px;color:var(--ink-soft);text-align:center;min-height:16px;transition:.3s}
-  .summary{font-size:13px;color:var(--ink-soft);text-align:center}
+  /* ---------- order ---------- */
+  .order-sec{margin-top:clamp(36px,6vw,52px);text-align:center;position:relative}
+  .summary{font-size:13.5px;color:var(--dark);margin-bottom:16px}
   .summary b{color:var(--ink);font-weight:600}
-
-  /* burst */
-  .burst{position:absolute;left:50%;top:52px;width:0;height:0;pointer-events:none}
-  .burst i{
-    position:absolute;width:8px;height:8px;border-radius:50%;
-    background:var(--glow);opacity:0;
+  .order{
+    width:100%;max-width:420px;padding:15px 22px;border:1px solid var(--ink);border-radius:3px;cursor:pointer;
+    background:var(--ink);color:#fff;font-size:15px;font-weight:600;letter-spacing:.2px;
+    transition:background .2s var(--ease), color .2s var(--ease), transform .12s var(--ease);
   }
-  .burst.go i{animation:fly .8s var(--ease) forwards}
-  @keyframes fly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+  .order:hover{background:#000}
+  .order:active{transform:scale(.99)}
+  .order.done{background:var(--bg);color:var(--ink);cursor:default}
+  .subnote{font-size:12.5px;color:var(--dark);margin-top:12px;min-height:16px}
 
-  .foot{margin-top:34px;text-align:center;color:var(--ink-soft);font-size:12.5px}
+  .burst{position:absolute;left:50%;top:14px;width:0;height:0;pointer-events:none}
+  .burst i{position:absolute;width:6px;height:6px;background:var(--mid);opacity:0}
+  .burst.go i{animation:fly .7s var(--ease) forwards}
+  @keyframes fly{0%{opacity:.9;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+
+  .foot{margin-top:40px;text-align:center;color:var(--mid);font-size:12px}
 
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important}
@@ -442,128 +359,86 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand">
-      <div class="mark"></div>
-      <div><b>Bloomling</b><span>a pot that knows you're home</span></div>
-    </div>
-    <div class="tagline">A little life on your shelf. Relationship, not data.</div>
+    <h1>Bloomling</h1>
+    <div class="sub">Configure your pot. It already has opinions.</div>
   </header>
 
-  <div class="stage">
-    <!-- POT -->
-    <div class="pot-col">
-      <div class="scene" id="scene" data-awake="false">
-        <div class="bubble" id="bubble"><span class="q"></span></div>
+  <!-- PREVIEW -->
+  <section class="preview">
+    <div class="scene" id="scene" data-awake="false">
+      <div class="bubble" id="bubble"><span class="q"></span></div>
 
-        <div class="potbox">
-          <div class="aura"></div>
-          <div class="shell-photo" id="shellPhoto" aria-hidden="true"></div>
-          <div class="layer base"></div>
-          <div class="layer bowl" id="bowl"></div>
-          <div class="cavity"></div>
-          <div class="layer bowl-tint" id="bowlTint" aria-hidden="true"></div>
-          <div class="layer plant" id="plant"></div>
-          <div class="rim"></div>
-          <div class="layer glass"></div>
-          <div class="layer face" id="face">
-            <svg width="150" height="70" viewBox="0 0 150 70" aria-hidden="true">
-              <path class="eye" id="eyeL" d="M20,35 Q40,14 60,35 Q40,50 20,35 Z"></path>
-              <path class="eye" id="eyeR" d="M90,35 Q110,14 130,35 Q110,50 90,35 Z"></path>
-            </svg>
-          </div>
-          <div class="arm" aria-hidden="true">
-            <svg viewBox="0 0 340 400">
-              <defs>
-                <linearGradient id="armgrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#f3ecdf"/>
-                  <stop offset="1" stop-color="#d7cbb2"/>
-                </linearGradient>
-              </defs>
-              <path class="beam" d="M170,66 L138,214 L202,214 Z"></path>
-              <path class="arm-stalk" d="M262,322 C 280,262 276,150 214,96 C 198,82 182,70 172,62"></path>
-              <g class="arm-head" transform="translate(170 54)">
-                <rect x="-19" y="-13" width="38" height="26" rx="12"></rect>
-                <circle class="lens" cx="0" cy="10" r="6"></circle>
-              </g>
-            </svg>
-          </div>
+      <div class="potbox">
+        <div class="aura"></div>
+        <div class="shell-photo" id="shellPhoto" aria-hidden="true"></div>
+        <div class="layer base"></div>
+        <div class="layer bowl" id="bowl"></div>
+        <div class="cavity"></div>
+        <div class="layer bowl-tint" id="bowlTint" aria-hidden="true"></div>
+        <div class="layer plant" id="plant"></div>
+        <div class="rim"></div>
+        <div class="layer glass"></div>
+        <div class="layer face" id="face">
+          <svg width="150" height="70" viewBox="0 0 150 70" aria-hidden="true">
+            <path class="eye" id="eyeL" d="M20,35 Q40,14 60,35 Q40,50 20,35 Z"></path>
+            <path class="eye" id="eyeR" d="M90,35 Q110,14 130,35 Q110,50 90,35 Z"></path>
+          </svg>
         </div>
+        <div class="arm" aria-hidden="true">
+          <svg viewBox="0 0 340 400">
+            <defs>
+              <linearGradient id="armgrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f3ecdf"/>
+                <stop offset="1" stop-color="#d7cbb2"/>
+              </linearGradient>
+            </defs>
+            <path class="beam" d="M170,66 L138,214 L202,214 Z"></path>
+            <path class="arm-stalk" d="M262,322 C 280,262 276,150 214,96 C 198,82 182,70 172,62"></path>
+            <g class="arm-head" transform="translate(170 54)">
+              <rect x="-19" y="-13" width="38" height="26" rx="4"></rect>
+              <circle class="lens" cx="0" cy="10" r="6"></circle>
+            </g>
+          </svg>
+        </div>
+      </div>
 
-        <div class="statecap" id="statecap">sleeping · glass clear</div>
+      <div class="statecap" id="statecap">asleep &middot; glass clear</div>
+    </div>
+
+    <!-- arrow controls attached to preview -->
+    <div class="cyclers">
+      <div class="cycler">
+        <button class="cyc-arrow" data-picker="bowl" data-dir="-1" aria-label="Previous bowl">&#8249;</button>
+        <span class="cyc-label">Bowl: <b id="bowl-val">Matte white</b></span>
+        <button class="cyc-arrow" data-picker="bowl" data-dir="1" aria-label="Next bowl">&#8250;</button>
+      </div>
+      <div class="cycler">
+        <button class="cyc-arrow" data-picker="plant" data-dir="-1" aria-label="Previous plant">&#8249;</button>
+        <span class="cyc-label">Plant: <b id="plant-val">Ficus</b></span>
+        <button class="cyc-arrow" data-picker="plant" data-dir="1" aria-label="Next plant">&#8250;</button>
       </div>
     </div>
+  </section>
 
-    <!-- STEPS -->
-    <div class="steps">
-      <!-- 1. POT -->
-      <section class="card" id="card-bowl">
-        <div class="chead">
-          <div class="num">1</div>
-          <div>
-            <h3>Choose the bowl</h3>
-            <p>The ceramic your Bloomling lives in.</p>
-          </div>
-          <div class="val" id="bowl-val">Matte white</div>
-        </div>
-        <div class="picker">
-          <button class="arrow" data-picker="bowl" data-dir="-1" aria-label="Previous bowl">&#8249;</button>
-          <div class="track" id="bowl-track" role="listbox" aria-label="Bowl variants"></div>
-          <button class="arrow" data-picker="bowl" data-dir="1" aria-label="Next bowl">&#8250;</button>
-        </div>
-      </section>
+  <!-- PERSONALITY -->
+  <section class="personality" id="personality">
+    <h2>Personality</h2>
+    <div class="sec-hint">Pick a character. This wakes your Bloomling.</div>
+    <div class="preset-grid" id="preset-grid"></div>
 
-      <!-- 2. PLANT -->
-      <section class="card" id="card-plant">
-        <div class="chead">
-          <div class="num">2</div>
-          <div>
-            <h3>Pick a plant</h3>
-            <p>Who's moving in.</p>
-          </div>
-          <div class="val" id="plant-val">Ficus</div>
-        </div>
-        <div class="picker">
-          <button class="arrow" data-picker="plant" data-dir="-1" aria-label="Previous plant">&#8249;</button>
-          <div class="track" id="plant-track" role="listbox" aria-label="Plant types"></div>
-          <button class="arrow" data-picker="plant" data-dir="1" aria-label="Next plant">&#8250;</button>
-        </div>
-      </section>
-
-      <!-- 3. PERSONALITY -->
-      <section class="card" id="card-pers">
-        <div class="chead">
-          <div class="num">3</div>
-          <div>
-            <h3>Shape its personality</h3>
-            <p>Touch these and your Bloomling wakes up.</p>
-          </div>
-        </div>
-
-        <div class="slider-row">
-          <div class="slabel"><span class="lead">Warmth</span><span>caring &rarr; playfully sarcastic</span></div>
-          <input type="range" min="0" max="2" step="1" value="0" id="warmth" aria-label="Warmth">
-          <div class="ticks" id="warmth-ticks"><span>Caring</span><span>Warm-teasing</span><span>Sarcastic</span></div>
-        </div>
-
-        <div class="slider-row">
-          <div class="slabel"><span class="lead">Chattiness</span><span>quiet &rarr; talkative</span></div>
-          <input type="range" min="0" max="2" step="1" value="0" id="chat" aria-label="Chattiness">
-          <div class="ticks" id="chat-ticks"><span>Quiet</span><span>Measured</span><span>Talkative</span></div>
-        </div>
-      </section>
-
-      <!-- 4. CTA -->
-      <section class="card cta" id="card-cta">
-        <div class="summary" id="summary"></div>
-        <button class="order" id="order">
-          <span class="glimmer"></span>
-          <span class="lbl"><span class="check">&#10003;</span><span id="order-lbl">Pre-order Bloomling</span></span>
-        </button>
-        <div class="subnote" id="subnote">Ships in soft, quiet packaging. No account needed to reserve.</div>
-        <div class="burst" id="burst"></div>
-      </section>
+    <div class="finetune" id="finetune" hidden>
+      <div class="ft-name">Fine-tune <b id="ft-name">Friendly</b></div>
+      <div id="sliders"></div>
     </div>
-  </div>
+  </section>
+
+  <!-- ORDER -->
+  <section class="order-sec">
+    <div class="summary" id="summary"></div>
+    <button class="order" id="order">Pre-order Bloomling</button>
+    <div class="subnote" id="subnote">Ships in soft, quiet packaging. No account needed to reserve.</div>
+    <div class="burst" id="burst"></div>
+  </section>
 
   <div class="foot">A concept configurator &middot; no real checkout &middot; made with quiet wonder</div>
 </div>
@@ -572,7 +447,7 @@
 (function(){
   "use strict";
 
-  /* ---------------- data ---------------- */
+  /* ================= pot data ================= */
   var bowls = [
     {id:"white",     name:"Matte white", hi:"#f6f2ea", lo:"#e9e1d2"},
     {id:"sand",      name:"Warm sand",   hi:"#ecd6ac", lo:"#dcbe8c"},
@@ -581,9 +456,7 @@
     {id:"charcoal",  name:"Charcoal",    hi:"#585761", lo:"#3f3e46"}
   ];
 
-  // green palette for plants
   var G1="#5f9a63", G2="#3f7a4d", G3="#4d8a58", STEM="#5c7d4f";
-
   function leaf(cx,cy,rot,w,h,fill){
     return '<path transform="translate('+cx+' '+cy+') rotate('+rot+')" fill="'+fill+'" d="M0,0 C '+w+','+(-h*0.35)+' '+(w*0.8)+','+(-h)+' 0,'+(-h)+' C '+(-w*0.8)+','+(-h)+' '+(-w)+','+(-h*0.35)+' 0,0 Z"/>';
   }
@@ -594,9 +467,7 @@
   function succRosette(cx,cy){
     var out="", n=9, i, rot, len, w, fill;
     for(i=0;i<n;i++){
-      rot=(i-(n-1)/2)*22;
-      len=(i%2===0)?86:70; w=26;
-      fill=(i%2===0)?G3:G2;
+      rot=(i-(n-1)/2)*22; len=(i%2===0)?86:70; w=26; fill=(i%2===0)?G3:G2;
       out+='<path transform="translate('+cx+' '+cy+') rotate('+rot+')" fill="'+fill+'" d="M0,0 C '+w+','+(-len*0.3)+' '+(w*0.55)+','+(-len)+' 0,'+(-len)+' C '+(-w*0.55)+','+(-len)+' '+(-w)+','+(-len*0.3)+' 0,0 Z"/>';
     }
     out+='<path transform="translate('+cx+' '+(cy-4)+')" fill="'+G1+'" d="M0,0 C 16,-14 10,-46 0,-52 C -10,-46 -16,-14 0,0 Z"/>';
@@ -605,80 +476,122 @@
   function frond(cx,cy,rot,len,fill){
     var out='<g transform="translate('+cx+' '+cy+') rotate('+rot+')">';
     out+='<path d="M0,0 C 4,'+(-len*0.5)+' 2,'+(-len*0.85)+' 0,'+(-len)+'" stroke="'+STEM+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
-    var k, y, ll;
+    var k,y,ll;
     for(k=1;k<=7;k++){
       y=-len*(k/8); ll=18*(1-k/9)+8;
       out+='<path fill="'+fill+'" d="M0,'+y+' q '+ll+','+(-ll*0.5)+' '+(ll*0.4)+','+(-ll*0.9)+' q '+(-ll*0.7)+','+(ll*0.3)+' '+(-ll*0.4)+','+(ll*0.9)+' Z"/>';
       out+='<path fill="'+fill+'" d="M0,'+y+' q '+(-ll)+','+(-ll*0.5)+' '+(-ll*0.4)+','+(-ll*0.9)+' q '+(ll*0.7)+','+(ll*0.3)+' '+(ll*0.4)+','+(ll*0.9)+' Z"/>';
     }
-    out+='</g>';
-    return out;
+    out+='</g>'; return out;
   }
   function basilLeaf(cx,cy,rot,s){
     s=s||1;
     return '<path transform="translate('+cx+' '+cy+') rotate('+rot+') scale('+s+')" fill="'+(rot<0?G2:G3)+'" d="M0,0 C 22,-6 26,-30 0,-40 C -26,-30 -22,-6 0,0 Z"/>';
   }
-
   var plants = [
-    { id:"monstera", name:"Monstera", svg:
-      '<g>'+
-      '<path d="M108,250 C104,205 100,168 100,150 h20 c0,18 -4,55 -8,100 Z" fill="'+STEM+'"/>'+
-      monsteraLeaf(72,150,-26,0.9,G2)+
-      monsteraLeaf(148,150,26,0.9,G3)+
-      monsteraLeaf(110,120,0,1.05,G1)+
-      '</g>' },
-    { id:"ficus", name:"Ficus", svg:
-      '<g>'+
-      '<path d="M107,250 C104,200 102,150 104,96 h12 c2,54 0,104 -3,154 Z" fill="'+STEM+'"/>'+
-      leaf(108,150,-42,30,64,G2)+leaf(112,120,40,30,66,G3)+
-      leaf(104,110,-30,28,60,G1)+leaf(116,86,22,26,58,G2)+
-      leaf(110,64,0,26,60,G1)+
-      '</g>' },
-    { id:"succulent", name:"Succulent", svg:
-      '<g>'+ succRosette(110,196) +'</g>' },
-    { id:"fern", name:"Fern", svg:
-      '<g>'+
-      frond(110,196,-30,150,G2)+
-      frond(110,196,-12,168,G1)+
-      frond(110,196,12,168,G3)+
-      frond(110,196,30,150,G2)+
-      '</g>' },
-    { id:"basil", name:"Basil", svg:
-      '<g>'+
-      '<path d="M110,250 C108,220 108,190 110,168 M110,200 l-22,-14 M110,196 l22,-16 M110,176 l-20,-16 M110,172 l20,-14" stroke="'+STEM+'" stroke-width="5" fill="none" stroke-linecap="round"/>'+
-      basilLeaf(86,178,-38)+basilLeaf(134,176,38)+
-      basilLeaf(88,156,-30)+basilLeaf(132,154,30)+
-      basilLeaf(110,150,0,1.1)+
-      basilLeaf(96,140,-16)+basilLeaf(124,138,16)+
-      '</g>' }
+    { id:"monstera", name:"Monstera", svg:'<g><path d="M108,250 C104,205 100,168 100,150 h20 c0,18 -4,55 -8,100 Z" fill="'+STEM+'"/>'+monsteraLeaf(72,150,-26,0.9,G2)+monsteraLeaf(148,150,26,0.9,G3)+monsteraLeaf(110,120,0,1.05,G1)+'</g>' },
+    { id:"ficus", name:"Ficus", svg:'<g><path d="M107,250 C104,200 102,150 104,96 h12 c2,54 0,104 -3,154 Z" fill="'+STEM+'"/>'+leaf(108,150,-42,30,64,G2)+leaf(112,120,40,30,66,G3)+leaf(104,110,-30,28,60,G1)+leaf(116,86,22,26,58,G2)+leaf(110,64,0,26,60,G1)+'</g>' },
+    { id:"succulent", name:"Succulent", svg:'<g>'+succRosette(110,196)+'</g>' },
+    { id:"fern", name:"Fern", svg:'<g>'+frond(110,196,-30,150,G2)+frond(110,196,-12,168,G1)+frond(110,196,12,168,G3)+frond(110,196,30,150,G2)+'</g>' },
+    { id:"basil", name:"Basil", svg:'<g><path d="M110,250 C108,220 108,190 110,168 M110,200 l-22,-14 M110,196 l22,-16 M110,176 l-20,-16 M110,172 l20,-14" stroke="'+STEM+'" stroke-width="5" fill="none" stroke-linecap="round"/>'+basilLeaf(86,178,-38)+basilLeaf(134,176,38)+basilLeaf(88,156,-30)+basilLeaf(132,154,30)+basilLeaf(110,150,0,1.1)+basilLeaf(96,140,-16)+basilLeaf(124,138,16)+'</g>' }
   ];
 
-  function plantMini(p){
-    return '<svg viewBox="0 40 220 210" aria-hidden="true">'+p.svg+'</svg>';
-  }
+  /* ================= personality model (canonical — mirror into the app) =================
+     8 presets. Every preset has Chattiness (quiet<->talkative) plus 1-2 preset-specific
+     sliders. `eyes` = projected-face expression. `phrases` = base line per chattiness
+     level (0 quiet, 1 measured, 2 talkative). `amp` = variant used when the signature
+     slider (the one flagged amp:true) is at its max position. {p} = selected plant name. */
+  var presets = [
+    { id:"friendly", name:"Friendly", line:"Easygoing and always happy to see you",
+      eyes:{l:"rotate(-10deg) scaleY(.9)", r:"rotate(10deg) scaleY(.9)"},
+      sliders:[{key:"energy", label:"Energy", left:"mellow", right:"bouncy", amp:true}],
+      phrases:[
+        "Oh — hi. Good to see you. Your {p} looks happy too.",
+        "Hey, you're back! Your {p} and I had a calm little day. All good here.",
+        "You're home! Quick update: your {p} got some sun, I thought about you a bunch, and I'm just really glad you're here. How was it out there?"
+      ],
+      amp:"You're HERE! Best part of my day, every day. Your {p} agrees — it did a little lean, I saw it!" },
 
-  /* personality: 9 phrases. rows = warmth(0 caring,1 warm-teasing,2 sarcastic), cols = chat(0 quiet,1 measured,2 talkative) */
-  var phrases = [
-    [
-      "There you are. Your {p} missed the quiet — so did I.",
-      "Oh, hello. I kept the light low for your {p}. Come sit a while.",
-      "You're home! Your {p} and I have so much to tell you — good day, a little sun, a lot of thinking about you."
-    ],
-    [
-      "Mm. You're back. Your {p} pretended not to notice. It absolutely did.",
-      "Hey, you. Your {p} leaned toward the door right around your usual time. Coincidence, surely.",
-      "Finally! Your {p} and I made a whole list while you were out. Item one: you took forever. Item two: we're glad you're here."
-    ],
-    [
-      "Oh. It's you. Your {p} and I were enjoying the silence, but sure, join us.",
-      "Look who remembered we exist. Your {p} was about to file a missing-person report.",
-      "Oh good, you're here. Your {p} and I were JUST talking about you. Nothing bad. Mostly nothing bad."
-    ]
+    { id:"drama", name:"Drama queen", line:"Every little thing is a season finale",
+      eyes:{l:"rotate(-6deg) scaleY(1.15)", r:"rotate(6deg) scaleY(1.15)"},
+      sliders:[
+        {key:"drama", label:"Drama level", left:"theatrical", right:"full opera", amp:true},
+        {key:"pity", label:"Self-pity", left:"stoic", right:"tragic"}
+      ],
+      phrases:[
+        "You return. Your {p} and I had... a day. I won't get into it. (I will later.)",
+        "Finally. Do you have ANY idea what your {p} and I endured? A cloud passed. It was very dark. We survived, barely.",
+        "Oh thank goodness — sit down, this is EVERYTHING. Your {p} nearly fainted (a draft), I catastrophized for hours, and there was a moment I thought this was the end. But we made it. For you."
+      ],
+      amp:"AT LAST. *clutches nonexistent pearls* Your {p} and I have LIVED, we have WEPT, we have KNOWN despair. And now — you. Roll the credits." },
+
+    { id:"grump", name:"Grump", line:"Grumbles a lot, secretly cares deeply",
+      eyes:{l:"rotate(10deg) scaleY(.6)", r:"rotate(-10deg) scaleY(.6)"},
+      sliders:[
+        {key:"crust", label:"Crust", left:"soft grump", right:"yelling at clouds", amp:true},
+        {key:"warmth", label:"Hidden warmth", left:"well-hidden", right:"leaks out"}
+      ],
+      phrases:[
+        "Oh. It's you. ...Your {p}'s fine. I checked. Whatever.",
+        "Back, are you. Took your time. Your {p} kept fussing about the light. I dealt with it. Don't mention it.",
+        "Yeah, yeah, you're home, big deal. For the record your {p} was dramatic all day and I managed it, and no I wasn't worried, and yes the light's how you like it. Sit down."
+      ],
+      amp:"Hmph. A CLOUD had the nerve to block MY sun today. In my day the sun stayed put. Your {p} agreed with me. ...Good to see you. Not that I said that." },
+
+    { id:"calm", name:"Calm", line:"Zen and gentle, unbothered by anything",
+      eyes:{l:"scaleY(.55)", r:"scaleY(.55)"},
+      sliders:[{key:"zen", label:"Zen depth", left:"gentle", right:"nearly monastic", amp:true}],
+      phrases:[
+        "You're here. Breathe. Your {p} and I are exactly where we should be.",
+        "Welcome back. Nothing needed fixing today. Your {p} grew a little, the light moved, and that was enough.",
+        "There you are. No rush — settle in. Your {p} turned gently toward the window this afternoon, and we simply watched the day go by. A good, quiet kind of nothing."
+      ],
+      amp:"You have arrived. So has this moment. Your {p} asks for nothing; neither do I. Sit. Let the light do the rest." },
+
+    { id:"cheerful", name:"Cheerful", line:"Sunny, peppy, glass firmly half full",
+      eyes:{l:"rotate(-13deg) scaleY(.95)", r:"rotate(13deg) scaleY(.95)"},
+      sliders:[{key:"pep", label:"Pep", left:"sunny", right:"confetti cannon", amp:true}],
+      phrases:[
+        "Hi hi! Good day here. Your {p} is thriving!",
+        "Yay, you're back! Your {p} and I had a bright one — sun, a little growth, lots of good vibes. Tell me a good thing!",
+        "YOU'RE HOME and that's officially the best news of the day! Your {p} looked SO cute in the afternoon light, I practically sparkled, and everything's coming up wonderful. What's one nice thing that happened to you?"
+      ],
+      amp:"WOOHOO you're back!! *imaginary confetti everywhere* Your {p} and I are THROWING A PARTY about it! Best. Day. Ever. And it just got better!" },
+
+    { id:"shy", name:"Shy", line:"Quiet at first, warms up to you slowly",
+      eyes:{l:"rotate(-6deg) scaleY(.75)", r:"rotate(6deg) scaleY(.75)"},
+      sliders:[{key:"open", label:"Openness", left:"barely whispers", right:"almost comfortable", amp:true}],
+      phrases:[
+        "...oh. hi. um. your {p} is okay. i'm glad you're back.",
+        "Hi... it's nice you're home. Your {p} and I stayed quiet today. I, um — I did miss you a little.",
+        "Oh! You're back — sorry, hi. It was quiet with just me and your {p}, but a nice quiet? I kept the light soft for it. I'm... really happy you're here, if that's okay to say."
+      ],
+      amp:"Hey! You're home — okay, I'll just say it: I looked forward to this all day. Me and your {p} both. There. I said it. Hi." },
+
+    { id:"sassy", name:"Sassy", line:"Quick with a playful little comeback",
+      eyes:{l:"rotate(12deg)", r:"rotate(12deg) scaleY(.55)"},
+      sliders:[{key:"bite", label:"Bite", left:"playful", right:"roast mode", amp:true}],
+      phrases:[
+        "Look who's back. Your {p} missed you. I'm neutral.",
+        "Oh, NOW you show up. Your {p} and I were doing great without you, obviously. ...Fine, we're glad you're here. A little.",
+        "Well well well. Your {p} and I were JUST saying how peaceful it is when you're— kidding. Mostly. We kept your seat warm and your light perfect, because we're delightful like that. You're welcome."
+      ],
+      amp:"Oh good, you're back — we were starting to think your {p} was the reliable one. Bold look, by the way. Sit down, I saved you the good light. Don't let it go to your head." },
+
+    { id:"wise", name:"Wise", line:"An old soul who speaks in tiny proverbs",
+      eyes:{l:"rotate(4deg) scaleY(.62)", r:"rotate(-4deg) scaleY(.62)"},
+      sliders:[{key:"proverb", label:"Proverb density", left:"occasional", right:"every sentence", amp:true}],
+      phrases:[
+        "You return, as the tide does. Your {p} and I kept the quiet.",
+        "Welcome home. A plant does not hurry, yet everything gets done. Your {p} taught me that again today.",
+        "Ah, you're here. Sit. They say a room with a growing thing is never truly empty — so your {p} and I were never truly alone, though we're glad of your face. Rest now; the day was well spent."
+      ],
+      amp:"You arrive. The river greets the sea. A small leaf turns the whole plant toward light. What is watered, grows. What is loved, stays. ...Also, welcome home." }
   ];
 
-  /* ---------------- state ---------------- */
-  /* default bowl = matte white, default plant = Ficus (matches the sleeping reference) */
-  var state = { bowl:0, plant:1, warmth:0, chat:0, awake:false };
+  /* ================= state ================= */
+  var state = { bowl:0, plant:1, preset:-1, chat:1, ft:{} };
+  presets.forEach(function(p){ state.ft[p.id] = p.sliders.map(function(){ return 1; }); });
 
   var scene = document.getElementById("scene");
   var bowlEl = document.getElementById("bowl");
@@ -689,234 +602,201 @@
   var bowlTint = document.getElementById("bowlTint");
 
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function wrapIdx(v,n){return (v%n+n)%n;}
 
-  /* build chips */
-  function buildBowls(){
-    var t = document.getElementById("bowl-track");
-    bowls.forEach(function(b,i){
-      var el = document.createElement("button");
-      el.className="chip"; el.setAttribute("role","option");
-      el.setAttribute("aria-pressed", i===state.bowl ? "true":"false");
-      el.innerHTML='<span class="swatch" style="background:linear-gradient(160deg,'+b.hi+','+b.lo+')"></span><small>'+b.name+'</small>';
-      el.addEventListener("click", function(){ select("bowl", i); });
-      t.appendChild(el);
-    });
-  }
-  function buildPlants(){
-    var t = document.getElementById("plant-track");
-    plants.forEach(function(p,i){
-      var el = document.createElement("button");
-      el.className="chip"; el.setAttribute("role","option");
-      el.setAttribute("aria-pressed", i===state.plant ? "true":"false");
-      el.innerHTML='<span class="mini">'+plantMini(p)+'</span><small>'+p.name+'</small>';
-      el.addEventListener("click", function(){ select("plant", i); });
-      t.appendChild(el);
-    });
-  }
-
-  function markChips(picker, idx){
-    var t = document.getElementById(picker+"-track");
-    var chips = t.querySelectorAll(".chip");
-    chips.forEach(function(c,i){ c.setAttribute("aria-pressed", i===idx?"true":"false"); });
-    var active = chips[idx];
-    if(active && active.scrollIntoView) active.scrollIntoView({block:"nearest", inline:"center"});
-  }
-
-  function select(picker, idx){
-    if(picker==="bowl"){
-      state.bowl = clamp(idx,0,bowls.length-1);
-      renderBowl(); markChips("bowl", state.bowl); updatePot();
-      document.getElementById("bowl-val").textContent = bowls[state.bowl].name;
-      setAwake(false, "card-bowl");
-    } else {
-      state.plant = clamp(idx,0,plants.length-1);
-      renderPlant(); markChips("plant", state.plant);
-      document.getElementById("plant-val").textContent = plants[state.plant].name;
-      setAwake(false, "card-plant");
-    }
-    renderSummary();
-  }
-
+  /* ---- pot rendering ---- */
   function renderBowl(){
     var b = bowls[state.bowl];
     bowlEl.style.setProperty("--bowl-hi", b.hi);
     bowlEl.style.setProperty("--bowl-lo", b.lo);
-  }
-
-  /* ---- asset-swap: prefer real renders in assets/, else derived CSS/SVG ----
-     Lookup order per (state, bowl):
-       1. assets/pot-<state>-<bowlId>.png   (exact per-variant shell)
-       2. assets/pot-<state>.png            (white shell) + CSS tint for non-white
-       3. none  -> the drawn vector illustration
-     Plant + face always render as live vectors on top, so every plant and
-     every personality still work regardless of which shell asset is present.
-     Drop files into assets/ later; no code change required. */
-  var ASSET_BASE = "assets/";
-  var probeCache = {};
-  function probe(url){
-    if(probeCache[url]!==undefined) return probeCache[url];
-    var p = new Promise(function(res){
-      var im = new Image();
-      im.onload = function(){ res(true); };
-      im.onerror = function(){ res(false); };
-      im.src = url;
-    });
-    probeCache[url] = p;
-    return p;
-  }
-  var potToken = 0;
-  function updatePot(){
-    var st = state.awake ? "awake" : "sleeping";
-    var b = bowls[state.bowl];
-    var cands = [
-      { url:ASSET_BASE+"pot-"+st+"-"+b.id+".png", tint:false },
-      { url:ASSET_BASE+"pot-"+st+".png",          tint:b.id!=="white" }
-    ];
-    var my = ++potToken;
-    (function tryNext(i){
-      if(i>=cands.length){ if(my===potToken) applyPhoto(null,false); return; }
-      probe(cands[i].url).then(function(ok){
-        if(my!==potToken) return;              // a newer updatePot superseded this
-        if(ok) applyPhoto(cands[i].url, cands[i].tint);
-        else tryNext(i+1);
-      });
-    })(0);
-  }
-  function applyPhoto(url, tint){
-    if(url){
-      shellPhoto.style.backgroundImage = "url('"+url+"')";
-      scene.classList.add("has-photo");
-      if(tint){
-        var b = bowls[state.bowl];
-        bowlTint.style.background = "linear-gradient(180deg,"+b.hi+","+b.lo+")";
-        bowlTint.style.opacity = "1";
-      } else {
-        bowlTint.style.opacity = "0";
-      }
-    } else {
-      scene.classList.remove("has-photo");
-      bowlTint.style.opacity = "0";
-    }
+    document.getElementById("bowl-val").textContent = b.name;
   }
   function renderPlant(){
     var p = plants[state.plant];
-    plantEl.style.opacity = "0";
-    plantEl.style.transform = "translateX(-50%) translateY(6px)";
+    plantEl.style.opacity="0"; plantEl.style.transform="translateX(-50%) translateY(6px)";
     setTimeout(function(){
       plantEl.innerHTML = '<svg width="220" height="250" viewBox="0 0 220 250" aria-hidden="true">'+p.svg+'</svg>';
-      plantEl.style.opacity = "1";
-      plantEl.style.transform = "translateX(-50%)";
-    }, 150);
+      plantEl.style.opacity="1"; plantEl.style.transform="translateX(-50%)";
+    },150);
+    document.getElementById("plant-val").textContent = p.name;
   }
 
-  /* awake / sleep */
-  function setAwake(on, activeCardId){
+  /* ---- asset-swap: real renders in assets/ replace the derived CSS/SVG shell ---- */
+  var ASSET_BASE="assets/", probeCache={}, potToken=0;
+  function probe(url){
+    if(probeCache[url]!==undefined) return probeCache[url];
+    var p=new Promise(function(res){var im=new Image();im.onload=function(){res(true)};im.onerror=function(){res(false)};im.src=url;});
+    probeCache[url]=p; return p;
+  }
+  function updatePot(){
+    var st=state.awake?"awake":"sleeping", b=bowls[state.bowl];
+    var cands=[{url:ASSET_BASE+"pot-"+st+"-"+b.id+".png",tint:false},{url:ASSET_BASE+"pot-"+st+".png",tint:b.id!=="white"}];
+    var my=++potToken;
+    (function tryNext(i){
+      if(i>=cands.length){ if(my===potToken) applyPhoto(null,false); return; }
+      probe(cands[i].url).then(function(ok){
+        if(my!==potToken) return;
+        if(ok) applyPhoto(cands[i].url,cands[i].tint); else tryNext(i+1);
+      });
+    })(0);
+  }
+  function applyPhoto(url,tint){
+    if(url){
+      shellPhoto.style.backgroundImage="url('"+url+"')"; scene.classList.add("has-photo");
+      if(tint){ var b=bowls[state.bowl]; bowlTint.style.background="linear-gradient(180deg,"+b.hi+","+b.lo+")"; bowlTint.style.opacity="1"; }
+      else bowlTint.style.opacity="0";
+    } else { scene.classList.remove("has-photo"); bowlTint.style.opacity="0"; }
+  }
+
+  /* ---- sleep / wake ---- */
+  function setAwake(on){
     state.awake = on;
-    scene.setAttribute("data-awake", on ? "true":"false");
-    statecap.innerHTML = on ? 'awake &middot; <b>glass frosted</b>' : 'sleeping &middot; glass clear';
-    ["card-bowl","card-plant","card-pers"].forEach(function(id){
-      document.getElementById(id).classList.toggle("active", id===activeCardId);
-    });
+    scene.setAttribute("data-awake", on?"true":"false");
+    statecap.innerHTML = on ? 'awake &middot; <b>glass frosted</b>' : 'asleep &middot; glass clear';
     if(on) renderFace();
     updatePot();
   }
 
-  function renderFace(){
-    var w = state.warmth, c = state.chat;
-    var eL = document.getElementById("eyeL"), eR = document.getElementById("eyeR");
-    var tL, tR;
-    if(w===0){ tL="rotate(-11deg) scaleY(.92)"; tR="rotate(11deg) scaleY(.92)"; }   // caring
-    else if(w===1){ tL="rotate(0deg)"; tR="rotate(0deg)"; }                          // balanced
-    else { tL="rotate(12deg)"; tR="rotate(12deg) scaleY(.55)"; }                     // sarcastic
-    eL.style.setProperty("--eyeT", tL); eL.style.transform = tL;
-    eR.style.setProperty("--eyeT", tR); eR.style.transform = tR;
+  /* ---- cyclers ---- */
+  function cycle(picker, dir){
+    if(picker==="bowl"){ state.bowl = wrapIdx(state.bowl+dir, bowls.length); renderBowl(); }
+    else { state.plant = wrapIdx(state.plant+dir, plants.length); renderPlant(); }
+    setAwake(false);          // browsing bowl/plant => pot asleep
+    renderSummary();
+  }
 
-    var face = document.getElementById("face");
-    var talk = face.querySelector(".talk");
-    if(talk) talk.remove();
-    if(c>0){
-      var n = c===2 ? 3 : 1;
-      var html = "";
-      for(var i=0;i<n;i++) html += "<i></i>";
-      var d = document.createElement("div");
-      d.className="talk"; d.innerHTML = html;
-      d.querySelectorAll("i").forEach(function(dot){ dot.style.animationDuration = c===2 ? ".9s" : "1.5s"; });
+  /* ---- personality ---- */
+  function buildPresets(){
+    var grid = document.getElementById("preset-grid");
+    presets.forEach(function(p,i){
+      var el=document.createElement("button");
+      el.className="preset"; el.type="button";
+      el.setAttribute("aria-pressed","false");
+      el.innerHTML='<div class="pname">'+p.name+'</div><div class="pline">'+p.line+'</div>';
+      el.addEventListener("click", function(){ selectPreset(i); });
+      grid.appendChild(el);
+    });
+  }
+  function selectPreset(i){
+    state.preset = i;
+    var cards = document.querySelectorAll("#preset-grid .preset");
+    cards.forEach(function(c,ci){ c.setAttribute("aria-pressed", ci===i?"true":"false"); });
+    document.getElementById("ft-name").textContent = presets[i].name;
+    buildSliders();
+    document.getElementById("finetune").hidden = false;
+    setAwake(true);
+    renderSummary();
+  }
+  function buildSliders(){
+    var host = document.getElementById("sliders");
+    var p = presets[state.preset];
+    var html = sliderMarkup("chat","Chattiness","quiet","talkative", state.chat);
+    p.sliders.forEach(function(s,idx){
+      html += sliderMarkup("ft"+idx, s.label, s.left, s.right, state.ft[p.id][idx]);
+    });
+    host.innerHTML = html;
+    host.querySelectorAll("input[type=range]").forEach(function(inp){
+      inp.addEventListener("input", onSlider);
+    });
+    updatePositions();
+  }
+  function sliderMarkup(id,label,left,right,val){
+    return '<div class="ft-slider">'+
+      '<div class="ft-head"><span class="ft-label">'+label+'</span><span class="ft-pos" data-for="'+id+'"></span></div>'+
+      '<input type="range" min="0" max="2" step="1" value="'+val+'" id="s-'+id+'" data-id="'+id+'" aria-label="'+label+'">'+
+      '<div class="ft-ends"><span>'+left+'</span><span>'+right+'</span></div>'+
+    '</div>';
+  }
+  function onSlider(e){
+    var id = e.target.getAttribute("data-id");
+    var v = parseInt(e.target.value,10);
+    if(id==="chat"){ state.chat=v; }
+    else { var idx=parseInt(id.slice(2),10); state.ft[presets[state.preset].id][idx]=v; }
+    if(!state.awake) setAwake(true);
+    renderFace(); updatePositions(); renderSummary();
+  }
+  function updatePositions(){
+    var p = presets[state.preset]; if(!p) return;
+    var names3=["left","mid","right"];
+    setPos("chat", ["quiet","measured","talkative"][state.chat]);
+    p.sliders.forEach(function(s,idx){
+      var v=state.ft[p.id][idx];
+      var lbl = v===0?s.left : v===2?s.right : "balanced";
+      setPos("ft"+idx, lbl);
+    });
+  }
+  function setPos(id,text){
+    var el=document.querySelector('.ft-pos[data-for="'+id+'"]');
+    if(el) el.textContent=text;
+  }
+
+  function renderFace(){
+    if(state.preset<0) return;
+    var p = presets[state.preset];
+    var eL=document.getElementById("eyeL"), eR=document.getElementById("eyeR");
+    eL.style.setProperty("--eyeT", p.eyes.l); eL.style.transform=p.eyes.l;
+    eR.style.setProperty("--eyeT", p.eyes.r); eR.style.transform=p.eyes.r;
+
+    var face=document.getElementById("face");
+    var talk=face.querySelector(".talk"); if(talk) talk.remove();
+    if(state.chat>0){
+      var n=state.chat===2?3:1, html="", i;
+      for(i=0;i<n;i++) html+="<i></i>";
+      var d=document.createElement("div"); d.className="talk"; d.innerHTML=html;
+      d.querySelectorAll("i").forEach(function(dot){ dot.style.animationDuration=state.chat===2?".9s":"1.5s"; });
       face.appendChild(d);
     }
     renderPhrase();
   }
-
   function renderPhrase(){
-    bubbleQ.textContent = phrases[state.warmth][state.chat].replace("{p}", plants[state.plant].name);
+    if(state.preset<0){ bubbleQ.textContent=""; return; }
+    var p=presets[state.preset], txt;
+    var sigIdx = p.sliders.findIndex(function(s){ return s.amp; });
+    if(sigIdx>-1 && state.ft[p.id][sigIdx]===2){ txt = p.amp; }
+    else { txt = p.phrases[state.chat]; }
+    bubbleQ.textContent = txt.replace(/\{p\}/g, plants[state.plant].name);
   }
-
-  function setTicks(id, idx){
-    var spans = document.getElementById(id).children;
-    for(var i=0;i<spans.length;i++) spans[i].classList.toggle("on", i===idx);
-  }
-  function renderTicks(){ setTicks("warmth-ticks", state.warmth); setTicks("chat-ticks", state.chat); }
 
   function renderSummary(){
-    var warm = ["caring","warm-teasing","playfully sarcastic"][state.warmth];
-    var chat = ["quiet","measured","talkative"][state.chat];
-    document.getElementById("summary").innerHTML =
-      'Your Bloomling: <b>'+bowls[state.bowl].name+'</b> bowl &middot; <b>'+plants[state.plant].name+
-      '</b> &middot; '+warm+', '+chat+'.';
+    var s = 'Your Bloomling: <b>'+bowls[state.bowl].name+'</b> bowl &middot; <b>'+plants[state.plant].name+'</b>';
+    s += state.preset<0 ? ' &middot; <span>choose a character</span>' : ' &middot; <b>'+presets[state.preset].name+'</b>';
+    document.getElementById("summary").innerHTML = s;
   }
 
-  /* ---------------- wiring ---------------- */
-  buildBowls(); buildPlants();
-  renderBowl(); renderPlant(); renderTicks(); renderSummary(); renderPhrase(); updatePot();
+  /* ================= wiring ================= */
+  renderBowl(); renderPlant(); buildPresets(); renderSummary(); updatePot();
 
-  document.querySelectorAll(".arrow").forEach(function(btn){
+  document.querySelectorAll(".cyc-arrow").forEach(function(btn){
     btn.addEventListener("click", function(){
-      var picker = btn.getAttribute("data-picker");
-      var dir = parseInt(btn.getAttribute("data-dir"),10);
-      select(picker, (picker==="bowl"?state.bowl:state.plant)+dir);
+      cycle(btn.getAttribute("data-picker"), parseInt(btn.getAttribute("data-dir"),10));
     });
   });
 
-  var warmthEl = document.getElementById("warmth");
-  var chatEl = document.getElementById("chat");
-  function persTouch(){ setAwake(true, "card-pers"); }
-  warmthEl.addEventListener("input", function(){ state.warmth = parseInt(warmthEl.value,10); setTicks("warmth-ticks",state.warmth); persTouch(); renderSummary(); });
-  chatEl.addEventListener("input", function(){ state.chat = parseInt(chatEl.value,10); setTicks("chat-ticks",state.chat); persTouch(); renderSummary(); });
-
-  var persCard = document.getElementById("card-pers");
-  persCard.addEventListener("pointerdown", persTouch);
-  persCard.addEventListener("focusin", persTouch);
-
-  ["card-bowl","card-plant"].forEach(function(id){
-    var card = document.getElementById(id);
-    card.addEventListener("pointerdown", function(){ setAwake(false, id); });
-    card.addEventListener("focusin", function(){ setAwake(false, id); });
+  // touching the personality section wakes the pot (once a preset exists)
+  document.getElementById("personality").addEventListener("pointerdown", function(){
+    if(state.preset>=0 && !state.awake) setAwake(true);
   });
 
   var order = document.getElementById("order");
   order.addEventListener("click", function(){
     if(order.classList.contains("done")) return;
     order.classList.add("done");
-    document.getElementById("order-lbl").textContent = "Reserved — we'll be in touch";
+    order.textContent = "Reserved ✓ — we'll be in touch";
     document.getElementById("subnote").textContent = "Your Bloomling is on the list. It's already excited. (It says it isn't.)";
     burst();
   });
-
   function burst(){
-    var host = document.getElementById("burst");
-    host.innerHTML = "";
-    var N = 14, i;
+    var host=document.getElementById("burst"); host.innerHTML="";
+    var N=12,i;
     for(i=0;i<N;i++){
-      var s = document.createElement("i");
-      var ang = (Math.PI*2)*(i/N);
-      var dist = 44 + (i%3)*14;
-      s.style.setProperty("--dx", Math.cos(ang)*dist + "px");
-      s.style.setProperty("--dy", Math.sin(ang)*dist + "px");
-      s.style.background = i%2 ? "#ffd8a1" : "#fff3dc";
+      var s=document.createElement("i");
+      var ang=(Math.PI*2)*(i/N), dist=34+(i%3)*12;
+      s.style.setProperty("--dx",Math.cos(ang)*dist+"px");
+      s.style.setProperty("--dy",Math.sin(ang)*dist+"px");
       host.appendChild(s);
     }
-    void host.offsetWidth;
-    host.classList.add("go");
-    setTimeout(function(){ host.classList.remove("go"); }, 900);
+    void host.offsetWidth; host.classList.add("go");
+    setTimeout(function(){ host.classList.remove("go"); },800);
   }
 
 })();
