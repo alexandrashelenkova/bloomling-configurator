@@ -261,3 +261,72 @@ from real product renders pulled from Figma.
   charcoal+pilea) and the WebP round-trip composite confirm a photoreal seated
   result; an awake mock confirms the frost/face lands on the bowl at the LAYOUT
   glass rect.
+
+---
+
+# Revision — studio-grey page + personality synced to the app (2026-07-22)
+
+## 1. Page background = studio grey (`#cfcec9`)
+- Sampled the studio backdrop from an exported render's edge pixels (the alignment
+  pot `196:25`, which kept the real studio bg): a warm light grey, **`#cfcec9`**
+  (subtle gradient top `#ccccc6` → bottom `#d2d1cb`; used flat `#cfcec9`).
+- Page, preview stage, and all section backgrounds are now this one continuous
+  light surface; the previous white page / dark stage are gone. UI stays
+  wireframe-neutral — borders/tokens retuned darker than the page so they read on
+  grey (`--line #bdbcb6`, `--mid #8f8e88`, `--dark #4d4c48`, `--ink #191916`), black
+  text, black CTA, selected preset inverted.
+- **Glass-blend problem + fix.** The 4 variant renders had an opaque **dark
+  `#2a2a2a`** backdrop baked in (only the alignment ref was light grey), so a light
+  page would have shown dark glass interiors. I **recoloured each pot's dark neutral
+  backdrop → the studio grey** (`sharp`: pixels with low chroma & low luma blended to
+  `#cfcec9`, keeping the coloured bowls, incl. the dark **charcoal** bowl at lum≈74,
+  and the bright saucer/soil). The pots stay opaque; their grey now matches the page
+  exactly, so the transparent glass shell blends in seamlessly (still faintly visible
+  via its highlights). The **plants were re-cut** from the dark bg with an
+  **unpremultiply** decontamination (`F=(P−(1−a)·D)/a`), removing dark edge spill so
+  cutouts have no halo on the light page. The baked contact shadow was recoloured
+  away, so a soft CSS `drop-shadow` grounds the pot. Re-encoded to WebP (pots
+  7.8–12.1KB, plants 7.9–59.1KB; all < 150KB).
+
+## 2. Personality = exact copy of the app prototype
+- Source of truth: `wireframes/index.html`. Copied **verbatim** into the landing:
+  `SLIDERS`, `wordFor`, `HI`/`LO`, the entire `PERSONALITIES` constant, `personaByName`,
+  and `sampleLine`. Verified byte-identical via `diff` (PERSONALITIES + SLIDERS).
+  **Any future change must be made in BOTH files to keep them diff-identical.**
+- Structure mirrored exactly: **6 presets** (Friendly · Drama queen · Grump · Calm ·
+  Cheerful · Sassy) as compact cards (name + 2-word tagline: "Warm & easy",
+  "Season finale", "Secretly caring", "Zen & gentle", "Sunny & peppy", "Playful
+  bite"); **3 shared continuous 0–100 sliders** (Warmth / Drama / Chattiness) with
+  the same 5-word spreads, the current word shown on the right, and the `lo`/`hi`
+  end labels ("Dry↔Affectionate", "Understated↔Theatrical", "Rarely↔Often"); shown
+  under the heading **"Fine-tune {preset}"** after a preset is chosen; **same
+  per-preset defaults** applied on select (e.g. Grump 16/50/16).
+- This replaces the landing's previous 8-preset / per-preset-slider / amp system
+  entirely (Shy & Wise presets removed).
+- **Phrase mapping decision.** The brief allowed remapping the old phrase matrix onto
+  the app's slider set, but the app's `PERSONALITIES` already ships canonical
+  in-character `lines` + a `sampleLine(k, tune)` function — so I use those **verbatim**
+  (the truest "diff-identical" outcome) instead of my old matrix. `sampleLine`:
+  drama ≥ 66 → `big`, else chattiness ≤ 34 → `terse`, else `base`; then warmth ≥ 66
+  appends `warm`, warmth ≤ 34 appends `dry`. The app lines carry no plant-name token,
+  so the landing no longer substitutes the plant name into the phrase (kept verbatim).
+- **Restyle (no app green).** Same structure in the landing's neutral wireframe
+  language: slider fill is black (`--ink`) not green, selected card = inverted black,
+  greys/black throughout.
+- The **Voice** section from the app is intentionally **omitted** on the landing.
+- Landing-only addition (not part of the verbatim constant): an `EYES` map giving each
+  of the 6 presets a projected-face eye expression; talk dots driven by the chattiness
+  value (≥66 → 3, >34 → 1, else 0). Touching the personality section still wakes the
+  pot; the phrase + face update on preset and slider changes.
+
+## Verification
+- `diff`: PERSONALITIES + SLIDERS byte-identical to the app.
+- jsdom: **0 runtime errors, 28/28** checks — page grey / no white-or-dark bg /
+  transparent stage, exactly 6 presets with matching names+taglines (Shy/Wise gone),
+  3 continuous 0–100 sliders with matching names + end labels + per-preset defaults,
+  "Fine-tune {preset}" heading, `sampleLine` output matches the app for Grump defaults
+  and for high-drama/high-warmth/high-chattiness, verbatim `sampleLine` source present,
+  face expression + talk dots, images preloaded + cyclers still sleep-on-browse, no
+  voice section.
+- Visual QA in `sharp`: all 6 sample combos + the WebP round-trip confirm the pots'
+  glass blends into the continuous grey with clean, halo-free plant cutouts.

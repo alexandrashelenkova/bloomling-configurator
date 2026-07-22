@@ -16,18 +16,21 @@
     src:url('fonts/urbanist-latin.woff2') format('woff2');
   }
 
-  /* ---------- wireframe tokens ---------- */
+  /* ---------- tokens ----------
+     Page tone = the studio backdrop that shows through the glass on the pot
+     renders, sampled from an exported render's edge pixels (#cfcec9, a warm
+     light grey). Everything reads as one continuous light surface; UI stays
+     wireframe-neutral (grey outlines / black text) on top of it. */
   :root{
-    --bg:#ffffff;
-    --line:#e5e5e5;
-    --mid:#a3a3a3;
-    --dark:#525252;
-    --ink:#171717;
-    --soft:#d4d4d4;
+    --page:#cfcec9;         /* studio grey — page, stage & sections */
+    --line:#bdbcb6;         /* subtle border (darker than page) */
+    --mid:#8f8e88;          /* mid grey */
+    --dark:#4d4c48;         /* dark grey text */
+    --ink:#191916;          /* near-black */
+    --soft:#c4c3bd;
+    --track:#bdbcb6;
+    --panel:#f4f3f0;        /* faintly-lighter neutral for bubble/inputs */
     --ease:cubic-bezier(.4,0,.2,1);
-    /* studio stage tone — sampled from the exported renders' baked backdrop (#2a2a2a) */
-    --studio-top:#252525;
-    --studio-bot:#2f2f2f;
   }
 
   *{box-sizing:border-box}
@@ -35,144 +38,89 @@
   body{
     font-family:'Urbanist',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
     color:var(--ink);
-    background:var(--bg);
+    background:var(--page);
     -webkit-font-smoothing:antialiased;
-    line-height:1.5;
-    font-weight:400;
-    min-height:100vh;
+    line-height:1.5;font-weight:400;min-height:100vh;
   }
   h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
   button{font-family:inherit}
 
-  .wrap{
-    max-width:720px;
-    margin:0 auto;
-    padding:clamp(24px,5vw,56px) clamp(16px,4vw,28px) 96px;
-  }
+  .wrap{max-width:720px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(16px,4vw,28px) 96px}
 
   /* ---------- header ---------- */
-  header.top{text-align:center;margin-bottom:clamp(24px,4vw,40px)}
+  header.top{text-align:center;margin-bottom:clamp(20px,4vw,36px)}
   header.top h1{font-size:clamp(26px,6vw,34px)}
   header.top .sub{color:var(--dark);font-size:14px;margin-top:6px}
 
-  /* ---------- preview block ---------- */
+  /* ---------- preview (floats on the continuous grey surface) ---------- */
   .preview{display:flex;flex-direction:column;align-items:center}
+  .scene{position:relative;width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center}
 
-  .scene{
-    position:relative;
-    width:100%;
-    max-width:400px;
-    background:var(--bg);
-    border:1px solid var(--line);
-    border-radius:4px;
-    overflow:hidden;
-    display:flex;flex-direction:column;align-items:center;
-    padding-bottom:2px;
-  }
-
-  /* speech bubble (flat / wireframe, but it's the pot's voice) */
   .bubble{
-    position:relative;
-    margin:16px 16px 2px;
-    background:var(--bg);
-    border:1px solid var(--mid);
-    border-radius:4px;
-    padding:12px 15px;
-    font-size:14.5px;line-height:1.45;color:var(--ink);
-    max-width:340px;
+    position:relative;margin:8px 16px 2px;
+    background:var(--panel);border:1px solid var(--mid);border-radius:4px;
+    padding:12px 15px;font-size:14.5px;line-height:1.45;color:var(--ink);max-width:340px;
     opacity:0;transform:translateY(6px);
     transition:opacity .4s var(--ease), transform .4s var(--ease);
-    pointer-events:none;
-    z-index:6;
+    pointer-events:none;z-index:6;
   }
   .bubble::after{
     content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%) rotate(45deg);
-    width:12px;height:12px;background:var(--bg);border-right:1px solid var(--mid);border-bottom:1px solid var(--mid);
+    width:12px;height:12px;background:var(--panel);border-right:1px solid var(--mid);border-bottom:1px solid var(--mid);
   }
   .scene[data-awake="true"] .bubble{opacity:1;transform:translateY(0)}
 
-  /* ---------- studio stage (the ONLY colour + softness on the page) ---------- */
-  .stage{
-    position:relative;
-    width:100%;
-    aspect-ratio:396 / 562;               /* pot frame + plant lift, from LAYOUT */
-    background:linear-gradient(180deg,var(--studio-top),var(--studio-bot));
-    border-radius:3px;
-    overflow:hidden;
-  }
+  /* studio stage — transparent, so the page grey is continuous behind the pot.
+     The pot renders' own (recoloured) grey backdrop matches the page exactly, so
+     the transparent glass shell blends in seamlessly. */
+  .stage{position:relative;width:100%;aspect-ratio:396 / 562;overflow:visible}
   .stage img{position:absolute;left:0;width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}
-  .stage .pot{bottom:0;z-index:1}
-  .stage .plant{top:0;z-index:2}          /* top/left set from LAYOUT in JS */
+  .stage .pot{bottom:0;z-index:1;filter:drop-shadow(0 10px 16px rgba(60,55,45,.16))}  /* soft grounding shadow */
+  .stage .plant{top:0;z-index:2}
 
   /* projected glowing face on the frosted glass — clipped to the glass area (LAYOUT) */
   .glass-fx{
-    position:absolute;z-index:3;
-    border-radius:48% 48% 46% 46% / 34% 34% 46% 46%;
-    overflow:hidden;
+    position:absolute;z-index:3;border-radius:48% 48% 46% 46% / 34% 34% 46% 46%;overflow:hidden;
     opacity:0;transform:scale(.98);
-    transition:opacity .5s var(--ease), transform .5s var(--ease);
-    pointer-events:none;
+    transition:opacity .5s var(--ease), transform .5s var(--ease);pointer-events:none;
   }
   .scene[data-awake="true"] .glass-fx{opacity:1;transform:scale(1)}
   .frost{
     position:absolute;inset:0;
-    background:linear-gradient(180deg, rgba(232,236,240,.42), rgba(224,228,232,.30));
-    -webkit-backdrop-filter:blur(6px) saturate(1.02);
-    backdrop-filter:blur(6px) saturate(1.02);
+    background:linear-gradient(180deg, rgba(246,247,248,.5), rgba(238,239,240,.36));
+    -webkit-backdrop-filter:blur(6px) saturate(1.02);backdrop-filter:blur(6px) saturate(1.02);
   }
   .rimglow{
-    position:absolute;left:8%;right:8%;top:6%;height:26%;
-    border-radius:50%;
+    position:absolute;left:8%;right:8%;top:6%;height:26%;border-radius:50%;
     box-shadow:0 0 22px 5px rgba(255,206,140,.55);
     background:radial-gradient(ellipse at 50% 0%, rgba(255,220,170,.5), rgba(255,220,170,0) 70%);
     animation:rimpulse 3.6s ease-in-out infinite;
   }
   @keyframes rimpulse{0%,100%{box-shadow:0 0 20px 4px rgba(255,206,140,.45)}50%{box-shadow:0 0 30px 7px rgba(255,206,140,.7)}}
-  .face{
-    position:absolute;left:0;right:0;top:34%;
-    display:flex;flex-direction:column;align-items:center;
-  }
+  .face{position:absolute;left:0;right:0;top:34%;display:flex;flex-direction:column;align-items:center}
   .face svg{overflow:visible;width:56%;height:auto}
   .eye{
     fill:#eafff2;
     filter:drop-shadow(0 0 5px rgba(120,255,170,.95)) drop-shadow(0 0 12px rgba(60,220,130,.6));
-    transform-box:fill-box;transform-origin:center;
-    transition:transform .4s var(--ease);
+    transform-box:fill-box;transform-origin:center;transition:transform .4s var(--ease);
   }
   .scene[data-awake="true"] .eye{animation:blink 6s infinite}
   @keyframes blink{0%,94%,100%{transform:var(--eyeT,none) scaleY(1)}96.5%{transform:var(--eyeT,none) scaleY(.12)}}
   .talk{margin-top:6%;display:flex;gap:5px;justify-content:center;height:8px}
-  .talk i{
-    width:6px;height:6px;border-radius:50%;background:#8affb0;display:block;
-    box-shadow:0 0 6px rgba(90,230,140,.9);opacity:0;
-    animation:talkp 1.1s infinite ease-in-out;
-  }
+  .talk i{width:6px;height:6px;border-radius:50%;background:#8affb0;display:block;box-shadow:0 0 6px rgba(90,230,140,.9);opacity:0;animation:talkp 1.1s infinite ease-in-out}
   .talk i:nth-child(2){animation-delay:.16s}
   .talk i:nth-child(3){animation-delay:.32s}
   @keyframes talkp{0%,100%{opacity:.15;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 
-  .statecap{
-    width:100%;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--mid);padding:12px 0 4px;
-  }
+  .statecap{width:100%;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);padding:12px 0 4px}
   .statecap b{color:var(--ink);font-weight:600}
 
-  /* ---------- cyclers (arrow controls attached to preview) ---------- */
-  .cyclers{
-    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
-    margin-top:16px;
-  }
-  .cycler{
-    display:inline-flex;align-items:center;gap:2px;
-    border:1px solid var(--mid);border-radius:3px;background:var(--bg);
-  }
-  .cyc-arrow{
-    width:34px;height:36px;border:none;background:none;cursor:pointer;
-    font-size:18px;line-height:1;color:var(--ink);
-    display:flex;align-items:center;justify-content:center;
-  }
-  .cyc-arrow:hover{background:#f5f5f5}
-  .cyc-arrow:active{background:var(--line)}
+  /* ---------- cyclers ---------- */
+  .cyclers{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+  .cycler{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--mid);border-radius:3px;background:transparent}
+  .cyc-arrow{width:34px;height:36px;border:none;background:none;cursor:pointer;font-size:18px;line-height:1;color:var(--ink);display:flex;align-items:center;justify-content:center}
+  .cyc-arrow:hover{background:rgba(0,0,0,.05)}
+  .cyc-arrow:active{background:rgba(0,0,0,.1)}
   .cyc-label{font-size:13.5px;color:var(--dark);padding:0 4px;min-width:124px;text-align:center;white-space:nowrap}
   .cyc-label b{color:var(--ink);font-weight:600}
 
@@ -180,30 +128,30 @@
   .personality{margin-top:clamp(36px,6vw,52px);text-align:center}
   .personality h2{font-size:20px}
   .sec-hint{color:var(--dark);font-size:13.5px;margin:6px 0 20px}
-  .preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;text-align:left}
+  /* compact preset grid (name + short tagline), mirrors the app's pgrid6 */
+  .preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
+  @media (max-width:520px){.preset-grid{grid-template-columns:repeat(2,1fr)}}
   .preset{
-    border:1px solid var(--soft);border-radius:4px;background:var(--bg);padding:12px 13px;cursor:pointer;
+    border:1px solid var(--line);border-radius:4px;background:transparent;padding:11px 12px;cursor:pointer;
     transition:border-color .15s var(--ease), background .15s var(--ease), color .15s var(--ease);
   }
   .preset:hover{border-color:var(--mid)}
-  .preset .pname{font-weight:600;font-size:14.5px}
-  .preset .pline{font-size:12px;color:var(--dark);margin-top:3px;line-height:1.35}
+  .preset b{display:block;font-weight:600;font-size:14px}
+  .preset small{display:block;font-size:11.5px;color:var(--dark);margin-top:2px;line-height:1.3}
   .preset[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-  .preset[aria-pressed="true"] .pline{color:var(--soft)}
+  .preset[aria-pressed="true"] small{color:var(--soft)}
+
   .finetune{margin-top:22px;text-align:left}
   .finetune[hidden]{display:none}
-  .ft-name{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);text-align:center;margin-bottom:16px}
+  .ft-name{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);text-align:center;margin-bottom:18px}
   .ft-name b{color:var(--ink);font-weight:600}
   .ft-slider{margin:0 0 18px}
-  .ft-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .ft-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
   .ft-label{font-size:13.5px;font-weight:600;color:var(--ink)}
   .ft-pos{font-size:12px;color:var(--dark)}
-  input[type=range]{
-    -webkit-appearance:none;appearance:none;width:100%;height:2px;border-radius:0;
-    background:var(--soft);outline:none;cursor:pointer;margin:8px 0;
-  }
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:3px;background:var(--bg);border:1.5px solid var(--ink);cursor:pointer}
-  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:3px;background:var(--bg);border:1.5px solid var(--ink);cursor:pointer}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;background:var(--track);outline:none;cursor:pointer;margin:7px 0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:3px;background:var(--panel);border:1.5px solid var(--ink);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:3px;background:var(--panel);border:1.5px solid var(--ink);cursor:pointer}
   input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   .ft-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mid)}
 
@@ -218,7 +166,7 @@
   }
   .order:hover{background:#000}
   .order:active{transform:scale(.99)}
-  .order.done{background:var(--bg);color:var(--ink);cursor:default}
+  .order.done{background:transparent;color:var(--ink);cursor:default}
   .subnote{font-size:12.5px;color:var(--dark);margin-top:12px;min-height:16px}
   .burst{position:absolute;left:50%;top:14px;width:0;height:0;pointer-events:none}
   .burst i{position:absolute;width:6px;height:6px;background:var(--mid);opacity:0}
@@ -263,7 +211,6 @@
       <div class="statecap" id="statecap">asleep &middot; glass clear</div>
     </div>
 
-    <!-- arrow controls attached to preview -->
     <div class="cyclers">
       <div class="cycler">
         <button class="cyc-arrow" data-picker="bowl" data-dir="-1" aria-label="Previous bowl">&#8249;</button>
@@ -305,136 +252,106 @@
   "use strict";
 
   /* ============================================================
-     LAYOUT — canonical compositing spec, read from Figma frames.
-     Alignment frames (node 196:32 plant over 196:25 pot): both
-     frames are 396x396; the plant frame's bottom sits 166px above
-     the pot frame's bottom (dx 0). Everything is in 1x (396) units.
-     `glass` = the glass-shell rectangle (for clipping the awake
-     frost/face), measured from the pot renders. Per-variant
-     overrides live in perPot / perPlant.
+     LAYOUT — canonical compositing spec, from the Figma frames.
+     Plant frame bottom sits 166px above pot frame bottom (both
+     396, dx 0). `glass` = glass-shell rect for the awake frost/face.
      ============================================================ */
   var LAYOUT = {
-    frame: 396,
-    plant: { dx: 0, dy: -166 },            // plant frame offset relative to pot frame
-    sceneW: 396,
-    sceneH: 562,                           // frame + |plant.dy|  (396 + 166)
-    glass: { top: 291, left: 107, width: 182, height: 185 },  // in scene(1x) coords
-    perPot: {},                            // e.g. charcoal:{ glass:{...} } — none needed (identical framing)
-    perPlant: {}                           // e.g. succulent:{ dy:-140 } — none needed
+    frame:396, plant:{dx:0,dy:-166}, sceneW:396, sceneH:562,
+    glass:{top:291,left:107,width:182,height:185},
+    perPot:{}, perPlant:{}
   };
 
-  /* ---------- variants (real Figma renders) ---------- */
-  // Labels: Figma layer names were auto-generated export strings, so labels were
-  // assigned by visual identification (logged in DECISIONS.md).
+  /* ---------- variants (real Figma renders, backdrop recoloured to the studio grey) ---------- */
   var bowls = [
-    { id:"white",      name:"Matte white", file:"assets/pot-1.webp" },  // Figma 196:28
-    { id:"sage",       name:"Sage",        file:"assets/pot-2.webp" },  // Figma 196:15
-    { id:"terracotta", name:"Terracotta",  file:"assets/pot-3.webp" },  // Figma 196:14
-    { id:"charcoal",   name:"Charcoal",    file:"assets/pot-4.webp" }   // Figma 196:13
+    { id:"white",      name:"Matte white", file:"assets/pot-1.webp" },
+    { id:"sage",       name:"Sage",        file:"assets/pot-2.webp" },
+    { id:"terracotta", name:"Terracotta",  file:"assets/pot-3.webp" },
+    { id:"charcoal",   name:"Charcoal",    file:"assets/pot-4.webp" }
   ];
   var plants = [
-    { id:"ficus",     name:"Ficus",     file:"assets/plant-1.webp" },   // Figma 196:12
-    { id:"fern",      name:"Fern",      file:"assets/plant-2.webp" },   // Figma 196:9
-    { id:"basil",     name:"Basil",     file:"assets/plant-3.webp" },   // Figma 196:10
-    { id:"succulent", name:"Succulent", file:"assets/plant-4.webp" },   // Figma 196:26
-    { id:"pilea",     name:"Pilea",     file:"assets/plant-5.webp" },   // Figma 196:11
-    { id:"monstera",  name:"Monstera",  file:"assets/plant-6.webp" }    // Figma 196:7
+    { id:"ficus",     name:"Ficus",     file:"assets/plant-1.webp" },
+    { id:"fern",      name:"Fern",      file:"assets/plant-2.webp" },
+    { id:"basil",     name:"Basil",     file:"assets/plant-3.webp" },
+    { id:"succulent", name:"Succulent", file:"assets/plant-4.webp" },
+    { id:"pilea",     name:"Pilea",     file:"assets/plant-5.webp" },
+    { id:"monstera",  name:"Monstera",  file:"assets/plant-6.webp" }
   ];
 
   /* ============================================================
-     Personality model (canonical — mirror into the app prototype)
+     PERSONALITY MODEL — copied VERBATIM from the app prototype
+     (wireframes/index.html). This block must stay diff-identical
+     with the app; any future change must be made in BOTH files.
      ============================================================ */
-  var presets = [
-    { id:"friendly", name:"Friendly", line:"Easygoing and always happy to see you",
-      eyes:{l:"rotate(-10deg) scaleY(.9)", r:"rotate(10deg) scaleY(.9)"},
-      sliders:[{key:"energy", label:"Energy", left:"mellow", right:"bouncy", amp:true}],
-      phrases:[
-        "Oh — hi. Good to see you. Your {p} looks happy too.",
-        "Hey, you're back! Your {p} and I had a calm little day. All good here.",
-        "You're home! Quick update: your {p} got some sun, I thought about you a bunch, and I'm just really glad you're here. How was it out there?"
-      ],
-      amp:"You're HERE! Best part of my day, every day. Your {p} agrees — it did a little lean, I saw it!" },
-
-    { id:"drama", name:"Drama queen", line:"Every little thing is a season finale",
-      eyes:{l:"rotate(-6deg) scaleY(1.15)", r:"rotate(6deg) scaleY(1.15)"},
-      sliders:[
-        {key:"drama", label:"Drama level", left:"theatrical", right:"full opera", amp:true},
-        {key:"pity", label:"Self-pity", left:"stoic", right:"tragic"}
-      ],
-      phrases:[
-        "You return. Your {p} and I had... a day. I won't get into it. (I will later.)",
-        "Finally. Do you have ANY idea what your {p} and I endured? A cloud passed. It was very dark. We survived, barely.",
-        "Oh thank goodness — sit down, this is EVERYTHING. Your {p} nearly fainted (a draft), I catastrophized for hours, and there was a moment I thought this was the end. But we made it. For you."
-      ],
-      amp:"AT LAST. *clutches nonexistent pearls* Your {p} and I have LIVED, we have WEPT, we have KNOWN despair. And now — you. Roll the credits." },
-
-    { id:"grump", name:"Grump", line:"Grumbles a lot, secretly cares deeply",
-      eyes:{l:"rotate(10deg) scaleY(.6)", r:"rotate(-10deg) scaleY(.6)"},
-      sliders:[
-        {key:"crust", label:"Crust", left:"soft grump", right:"yelling at clouds", amp:true},
-        {key:"warmth", label:"Hidden warmth", left:"well-hidden", right:"leaks out"}
-      ],
-      phrases:[
-        "Oh. It's you. ...Your {p}'s fine. I checked. Whatever.",
-        "Back, are you. Took your time. Your {p} kept fussing about the light. I dealt with it. Don't mention it.",
-        "Yeah, yeah, you're home, big deal. For the record your {p} was dramatic all day and I managed it, and no I wasn't worried, and yes the light's how you like it. Sit down."
-      ],
-      amp:"Hmph. A CLOUD had the nerve to block MY sun today. In my day the sun stayed put. Your {p} agreed with me. ...Good to see you. Not that I said that." },
-
-    { id:"calm", name:"Calm", line:"Zen and gentle, unbothered by anything",
-      eyes:{l:"scaleY(.55)", r:"scaleY(.55)"},
-      sliders:[{key:"zen", label:"Zen depth", left:"gentle", right:"nearly monastic", amp:true}],
-      phrases:[
-        "You're here. Breathe. Your {p} and I are exactly where we should be.",
-        "Welcome back. Nothing needed fixing today. Your {p} grew a little, the light moved, and that was enough.",
-        "There you are. No rush — settle in. Your {p} turned gently toward the window this afternoon, and we simply watched the day go by. A good, quiet kind of nothing."
-      ],
-      amp:"You have arrived. So has this moment. Your {p} asks for nothing; neither do I. Sit. Let the light do the rest." },
-
-    { id:"cheerful", name:"Cheerful", line:"Sunny, peppy, glass firmly half full",
-      eyes:{l:"rotate(-13deg) scaleY(.95)", r:"rotate(13deg) scaleY(.95)"},
-      sliders:[{key:"pep", label:"Pep", left:"sunny", right:"confetti cannon", amp:true}],
-      phrases:[
-        "Hi hi! Good day here. Your {p} is thriving!",
-        "Yay, you're back! Your {p} and I had a bright one — sun, a little growth, lots of good vibes. Tell me a good thing!",
-        "YOU'RE HOME and that's officially the best news of the day! Your {p} looked SO cute in the afternoon light, I practically sparkled, and everything's coming up wonderful. What's one nice thing that happened to you?"
-      ],
-      amp:"WOOHOO you're back!! *imaginary confetti everywhere* Your {p} and I are THROWING A PARTY about it! Best. Day. Ever. And it just got better!" },
-
-    { id:"shy", name:"Shy", line:"Quiet at first, warms up to you slowly",
-      eyes:{l:"rotate(-6deg) scaleY(.75)", r:"rotate(6deg) scaleY(.75)"},
-      sliders:[{key:"open", label:"Openness", left:"barely whispers", right:"almost comfortable", amp:true}],
-      phrases:[
-        "...oh. hi. um. your {p} is okay. i'm glad you're back.",
-        "Hi... it's nice you're home. Your {p} and I stayed quiet today. I, um — I did miss you a little.",
-        "Oh! You're back — sorry, hi. It was quiet with just me and your {p}, but a nice quiet? I kept the light soft for it. I'm... really happy you're here, if that's okay to say."
-      ],
-      amp:"Hey! You're home — okay, I'll just say it: I looked forward to this all day. Me and your {p} both. There. I said it. Hi." },
-
-    { id:"sassy", name:"Sassy", line:"Quick with a playful little comeback",
-      eyes:{l:"rotate(12deg)", r:"rotate(12deg) scaleY(.55)"},
-      sliders:[{key:"bite", label:"Bite", left:"playful", right:"roast mode", amp:true}],
-      phrases:[
-        "Look who's back. Your {p} missed you. I'm neutral.",
-        "Oh, NOW you show up. Your {p} and I were doing great without you, obviously. ...Fine, we're glad you're here. A little.",
-        "Well well well. Your {p} and I were JUST saying how peaceful it is when you're— kidding. Mostly. We kept your seat warm and your light perfect, because we're delightful like that. You're welcome."
-      ],
-      amp:"Oh good, you're back — we were starting to think your {p} was the reliable one. Bold look, by the way. Sit down, I saved you the good light. Don't let it go to your head." },
-
-    { id:"wise", name:"Wise", line:"An old soul who speaks in tiny proverbs",
-      eyes:{l:"rotate(4deg) scaleY(.62)", r:"rotate(-4deg) scaleY(.62)"},
-      sliders:[{key:"proverb", label:"Proverb density", left:"occasional", right:"every sentence", amp:true}],
-      phrases:[
-        "You return, as the tide does. Your {p} and I kept the quiet.",
-        "Welcome home. A plant does not hurry, yet everything gets done. Your {p} taught me that again today.",
-        "Ah, you're here. Sit. They say a room with a growing thing is never truly empty — so your {p} and I were never truly alone, though we're glad of your face. Rest now; the day was well spent."
-      ],
-      amp:"You arrive. The river greets the sea. A small leaf turns the whole plant toward light. What is watered, grows. What is loved, stays. ...Also, welcome home." }
+  const SLIDERS = [
+    { key:"warmth",     label:"Warmth",     words:["Dry","Reserved","Balanced","Warm","Affectionate"] },
+    { key:"drama",      label:"Drama",      words:["Understated","Subtle","Balanced","Dramatic","Theatrical"] },
+    { key:"chattiness", label:"Chattiness", words:["Rarely","Occasional","Balanced","Chatty","Often"] },
   ];
+  const wordFor = (words, val)=> words[Math.min(words.length-1, Math.floor(val/(100/words.length)))];
+  const HI = 66, LO = 34;
+  const PERSONALITIES = {
+    sliders: SLIDERS,
+    presets: [
+      { k:"Friendly", d:"Warm & easy", defaults:{warmth:84, drama:50, chattiness:84},
+        lines:{
+          terse:"Hey! Good to see you.",
+          base:"Morning! So good to see you today — how are we doing?",
+          big:"There you are! Honestly, you just made my whole day.",
+          warm:"Missed you, you know.", dry:"Oh. Hello." } },
+      { k:"Drama queen", d:"Season finale", defaults:{warmth:50, drama:84, chattiness:84},
+        lines:{
+          terse:"Ugh. Fine. Alive. Barely.",
+          base:"This is, without question, the WORST day of my entire life. Probably.",
+          big:"Call the papers — this is my FINAL act! One leaf left! Farewell, cruel windowsill!",
+          warm:"…but I'm glad it's you who found me.", dry:"Whatever. You're here, I suppose." } },
+      { k:"Grump", d:"Secretly caring", defaults:{warmth:16, drama:50, chattiness:16},
+        lines:{
+          terse:"Hmph. You again.",
+          base:"Oh. It's you. …fine, I suppose it's good you came by.",
+          big:"In MY day we didn't 'check in' — we just stood there and coped! Now shut the blinds.",
+          warm:"…don't let it go to your head, but I did miss you.", dry:"Don't touch anything." } },
+      { k:"Calm", d:"Zen & gentle", defaults:{warmth:50, drama:16, chattiness:50},
+        lines:{
+          terse:"All is well.",
+          base:"All is well. Breathe. We're okay, you and me.",
+          big:"Feel how the light moves through the room — nothing to fix, nothing to chase, just this.",
+          warm:"I'm glad we share this quiet.", dry:"It is fine." } },
+      { k:"Cheerful", d:"Sunny & peppy", defaults:{warmth:84, drama:50, chattiness:84},
+        lines:{
+          terse:"Hi! Lovely day!",
+          base:"Hey hey! What a great day to be a plant. Loving this light!",
+          big:"WOOHOO best day EVER — sunshine, water, AND you showed up?! I could burst!",
+          warm:"So happy you're here!", dry:"…nice day, I guess." } },
+      { k:"Sassy", d:"Playful bite", defaults:{warmth:50, drama:84, chattiness:50},
+        lines:{
+          terse:"Oh, look who it is.",
+          base:"Took you long enough. I'm thriving, thanks for finally asking.",
+          big:"Absolutely SERVING chlorophyll realness today and you're lucky to witness it, darling.",
+          warm:"…you're kind of my favourite, don't tell the cactus.", dry:"Cool. Great. You're back." } },
+    ],
+  };
+  const personaByName = (k)=> PERSONALITIES.presets.find(p=>p.k===k) || PERSONALITIES.presets[0];
+  function sampleLine(k, t){
+    const L = personaByName(k).lines;
+    let line = t.drama>=HI ? L.big : (t.chattiness<=LO ? L.terse : L.base);
+    if(t.warmth>=HI && L.warm)      line += " " + L.warm;
+    else if(t.warmth<=LO && L.dry)  line += " " + L.dry;
+    return line;
+  }
+  /* ---- landing-only: projected-face eye expression per preset (NOT part of the
+     verbatim app constant; drives the green face on the frosted glass) ---- */
+  var EYES = {
+    "Friendly":    {l:"rotate(-10deg) scaleY(.9)",  r:"rotate(10deg) scaleY(.9)"},
+    "Drama queen": {l:"rotate(-6deg) scaleY(1.15)", r:"rotate(6deg) scaleY(1.15)"},
+    "Grump":       {l:"rotate(10deg) scaleY(.6)",   r:"rotate(-10deg) scaleY(.6)"},
+    "Calm":        {l:"scaleY(.55)",                r:"scaleY(.55)"},
+    "Cheerful":    {l:"rotate(-13deg) scaleY(.95)", r:"rotate(13deg) scaleY(.95)"},
+    "Sassy":       {l:"rotate(12deg)",              r:"rotate(12deg) scaleY(.55)"}
+  };
 
   /* ---------- state ---------- */
-  var state = { bowl:0, plant:0, preset:-1, chat:1, ft:{}, awake:false };
-  presets.forEach(function(p){ state.ft[p.id] = p.sliders.map(function(){ return 1; }); });
+  var state = { bowl:0, plant:0, preset:null, tune:null, awake:false };
 
   var scene=document.getElementById("scene");
   var potImg=document.getElementById("potImg");
@@ -443,14 +360,10 @@
   var bubbleQ=document.querySelector("#bubble .q");
   var statecap=document.getElementById("statecap");
 
-  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
   function wrapIdx(v,n){return (v%n+n)%n;}
   function pct(n,d){return (n/d*100)+"%";}
 
-  /* ---------- preload every render so cycling is instant ---------- */
-  function preload(){
-    bowls.concat(plants).forEach(function(v){ var im=new Image(); im.src=v.file; });
-  }
+  function preload(){ bowls.concat(plants).forEach(function(v){ var im=new Image(); im.src=v.file; }); }
 
   /* ---------- pot + plant rendering (image composite, LAYOUT-driven) ---------- */
   function renderPot(){
@@ -458,20 +371,16 @@
     potImg.src=b.file;
     document.getElementById("bowl-val").textContent=b.name;
     var g=(LAYOUT.perPot[b.id] && LAYOUT.perPot[b.id].glass) || LAYOUT.glass;
-    glassfx.style.top=pct(g.top,LAYOUT.sceneH);
-    glassfx.style.left=pct(g.left,LAYOUT.sceneW);
-    glassfx.style.width=pct(g.width,LAYOUT.sceneW);
-    glassfx.style.height=pct(g.height,LAYOUT.sceneH);
+    glassfx.style.top=pct(g.top,LAYOUT.sceneH); glassfx.style.left=pct(g.left,LAYOUT.sceneW);
+    glassfx.style.width=pct(g.width,LAYOUT.sceneW); glassfx.style.height=pct(g.height,LAYOUT.sceneH);
   }
   function renderPlant(){
     var p=plants[state.plant];
     plantImg.src=p.file;
     document.getElementById("plant-val").textContent=p.name;
     var ov=LAYOUT.perPlant[p.id]||{};
-    var dy=LAYOUT.plant.dy + (ov.dy||0);
-    var dx=LAYOUT.plant.dx + (ov.dx||0);
-    plantImg.style.top=pct((LAYOUT.sceneH-LAYOUT.frame)+dy, LAYOUT.sceneH);
-    plantImg.style.left=pct(dx, LAYOUT.sceneW);
+    plantImg.style.top=pct((LAYOUT.sceneH-LAYOUT.frame)+LAYOUT.plant.dy+(ov.dy||0), LAYOUT.sceneH);
+    plantImg.style.left=pct(LAYOUT.plant.dx+(ov.dx||0), LAYOUT.sceneW);
   }
 
   /* ---------- sleep / wake ---------- */
@@ -486,84 +395,88 @@
   function cycle(picker,dir){
     if(picker==="bowl"){ state.bowl=wrapIdx(state.bowl+dir,bowls.length); renderPot(); }
     else { state.plant=wrapIdx(state.plant+dir,plants.length); renderPlant(); }
-    setAwake(false);                  // browsing bowl/plant => pot asleep
+    setAwake(false);
     renderSummary();
   }
 
-  /* ---------- personality ---------- */
+  /* ---------- personality (mirrors the app's PresetGrid + FineTuning) ---------- */
   function buildPresets(){
     var grid=document.getElementById("preset-grid");
-    presets.forEach(function(p,i){
+    PERSONALITIES.presets.forEach(function(x){
       var el=document.createElement("button");
       el.className="preset"; el.type="button"; el.setAttribute("aria-pressed","false");
-      el.innerHTML='<div class="pname">'+p.name+'</div><div class="pline">'+p.line+'</div>';
-      el.addEventListener("click", function(){ selectPreset(i); });
+      el.setAttribute("data-k",x.k);
+      el.innerHTML='<b>'+x.k+'</b><small>'+x.d+'</small>';
+      el.addEventListener("click", function(){ selectPreset(x.k); });
       grid.appendChild(el);
     });
   }
-  function selectPreset(i){
-    state.preset=i;
-    document.querySelectorAll("#preset-grid .preset").forEach(function(c,ci){ c.setAttribute("aria-pressed", ci===i?"true":"false"); });
-    document.getElementById("ft-name").textContent=presets[i].name;
+  function selectPreset(k){
+    state.preset=k;
+    state.tune=Object.assign({}, personaByName(k).defaults);   // same defaults as the app
+    document.querySelectorAll("#preset-grid .preset").forEach(function(c){
+      c.setAttribute("aria-pressed", c.getAttribute("data-k")===k?"true":"false");
+    });
+    document.getElementById("ft-name").textContent=k;           // "Fine-tune {preset}"
     buildSliders();
     document.getElementById("finetune").hidden=false;
     setAwake(true);
     renderSummary();
   }
   function buildSliders(){
-    var host=document.getElementById("sliders"), p=presets[state.preset];
-    var html=sliderMarkup("chat","Chattiness","quiet","talkative",state.chat);
-    p.sliders.forEach(function(s,idx){ html+=sliderMarkup("ft"+idx,s.label,s.left,s.right,state.ft[p.id][idx]); });
+    var host=document.getElementById("sliders"), html="";
+    PERSONALITIES.sliders.forEach(function(s){
+      var v=state.tune[s.key], lo=s.words[0], hi=s.words[s.words.length-1];
+      html+='<div class="ft-slider">'+
+        '<div class="ft-head"><span class="ft-label">'+s.label+'</span><span class="ft-pos" data-for="'+s.key+'">'+wordFor(s.words,v)+'</span></div>'+
+        '<input type="range" min="0" max="100" step="1" value="'+v+'" data-key="'+s.key+'" aria-label="'+s.label+'">'+
+        '<div class="ft-ends"><span>'+lo+'</span><span>'+hi+'</span></div></div>';
+    });
     host.innerHTML=html;
     host.querySelectorAll("input[type=range]").forEach(function(inp){ inp.addEventListener("input",onSlider); });
-    updatePositions();
-  }
-  function sliderMarkup(id,label,left,right,val){
-    return '<div class="ft-slider">'+
-      '<div class="ft-head"><span class="ft-label">'+label+'</span><span class="ft-pos" data-for="'+id+'"></span></div>'+
-      '<input type="range" min="0" max="2" step="1" value="'+val+'" id="s-'+id+'" data-id="'+id+'" aria-label="'+label+'">'+
-      '<div class="ft-ends"><span>'+left+'</span><span>'+right+'</span></div></div>';
+    paintFills();
   }
   function onSlider(e){
-    var id=e.target.getAttribute("data-id"), v=parseInt(e.target.value,10);
-    if(id==="chat"){ state.chat=v; } else { state.ft[presets[state.preset].id][parseInt(id.slice(2),10)]=v; }
+    var key=e.target.getAttribute("data-key"), v=parseInt(e.target.value,10);
+    state.tune[key]=v;
+    var s=PERSONALITIES.sliders.find(function(x){return x.key===key;});
+    var pos=document.querySelector('.ft-pos[data-for="'+key+'"]'); if(pos) pos.textContent=wordFor(s.words,v);
+    paintFills();
     if(!state.awake) setAwake(true);
-    renderFace(); updatePositions(); renderSummary();
+    renderFace(); renderSummary();
   }
-  function updatePositions(){
-    var p=presets[state.preset]; if(!p) return;
-    setPos("chat", ["quiet","measured","talkative"][state.chat]);
-    p.sliders.forEach(function(s,idx){ var v=state.ft[p.id][idx]; setPos("ft"+idx, v===0?s.left:v===2?s.right:"balanced"); });
+  function paintFills(){
+    document.querySelectorAll("#sliders input[type=range]").forEach(function(inp){
+      var v=parseInt(inp.value,10);
+      inp.style.background="linear-gradient(to right, var(--ink) "+v+"%, var(--track) "+v+"%)";
+    });
   }
-  function setPos(id,text){ var el=document.querySelector('.ft-pos[data-for="'+id+'"]'); if(el) el.textContent=text; }
 
   function renderFace(){
-    if(state.preset<0) return;
-    var p=presets[state.preset];
+    if(!state.preset) return;
+    var e=EYES[state.preset]||EYES.Friendly;
     var eL=document.getElementById("eyeL"), eR=document.getElementById("eyeR");
-    eL.style.setProperty("--eyeT",p.eyes.l); eL.style.transform=p.eyes.l;
-    eR.style.setProperty("--eyeT",p.eyes.r); eR.style.transform=p.eyes.r;
+    eL.style.setProperty("--eyeT",e.l); eL.style.transform=e.l;
+    eR.style.setProperty("--eyeT",e.r); eR.style.transform=e.r;
     var face=document.getElementById("face");
     var talk=face.querySelector(".talk"); if(talk) talk.remove();
-    if(state.chat>0){
-      var n=state.chat===2?3:1, html="", i;
-      for(i=0;i<n;i++) html+="<i></i>";
+    var ch=state.tune.chattiness;
+    var n = ch>=HI ? 3 : (ch>LO ? 1 : 0);
+    if(n>0){
+      var html="",i; for(i=0;i<n;i++) html+="<i></i>";
       var d=document.createElement("div"); d.className="talk"; d.innerHTML=html;
-      d.querySelectorAll("i").forEach(function(dot){ dot.style.animationDuration=state.chat===2?".9s":"1.5s"; });
+      d.querySelectorAll("i").forEach(function(dot){ dot.style.animationDuration=n===3?".9s":"1.5s"; });
       face.appendChild(d);
     }
     renderPhrase();
   }
   function renderPhrase(){
-    if(state.preset<0){ bubbleQ.textContent=""; return; }
-    var p=presets[state.preset], txt;
-    var sigIdx=p.sliders.findIndex(function(s){ return s.amp; });
-    txt=(sigIdx>-1 && state.ft[p.id][sigIdx]===2) ? p.amp : p.phrases[state.chat];
-    bubbleQ.textContent=txt.replace(/\{p\}/g, plants[state.plant].name);
+    if(!state.preset){ bubbleQ.textContent=""; return; }
+    bubbleQ.textContent = sampleLine(state.preset, state.tune);   // app's verbatim line logic
   }
   function renderSummary(){
     var s='Your Bloomling: <b>'+bowls[state.bowl].name+'</b> bowl &middot; <b>'+plants[state.plant].name+'</b>';
-    s += state.preset<0 ? ' &middot; <span>choose a character</span>' : ' &middot; <b>'+presets[state.preset].name+'</b>';
+    s += state.preset ? ' &middot; <b>'+state.preset+'</b>' : ' &middot; <span>choose a character</span>';
     document.getElementById("summary").innerHTML=s;
   }
 
@@ -575,7 +488,7 @@
     btn.addEventListener("click", function(){ cycle(btn.getAttribute("data-picker"), parseInt(btn.getAttribute("data-dir"),10)); });
   });
   document.getElementById("personality").addEventListener("pointerdown", function(){
-    if(state.preset>=0 && !state.awake) setAwake(true);
+    if(state.preset && !state.awake) setAwake(true);
   });
 
   var order=document.getElementById("order");
