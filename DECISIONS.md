@@ -188,3 +188,76 @@ half-lidded, faint downward.
   select-wakes, correct slider sets per preset (Drama=3, Sassy=2), per-preset eye
   expressions, all 24 base phrases + 8 amp phrases non-empty with `{p}` substituted,
   amp triggers on signature-slider max, talk dots by chattiness, CTA done state.
+
+---
+
+# Revision — real Figma photo renders replace the illustrated pot (2026-07-22)
+
+The CSS/SVG illustrated pot is **removed entirely**; the preview is now composited
+from real product renders pulled from Figma.
+
+## Assets pulled from Figma
+- File `KLRJyy5g05eK4RgZ99zlqy`, section `196:31`. Exported the 4 pot renders and 6
+  plant renders (via Figma MCP `download_assets`, PNG @2× = 792×792), plus the
+  alignment reference pot `196:25`.
+- **Labels:** the Figma layer names are all auto-generated Gemini export strings
+  ("Smart Plant Pot_…"), so I identified each variant **visually** and assigned
+  labels: pots = Matte white (196:28), Sage (196:15), Terracotta (196:14),
+  Charcoal (196:13); plants = Ficus (196:12), Fern (196:9), Basil (196:10),
+  Succulent (196:26), Pilea (196:11), Monstera (196:7). "Basil" and "Pilea" are
+  best-guess IDs (broad-leaf herb / Chinese-money-plant coin leaves); the rest are
+  unambiguous. File→variant mapping is in `assets/README.md`.
+
+## Reference/asset reality vs the brief
+- The brief assumed transparent cutouts on a light-grey studio backdrop. The actual
+  exported renders are **fully opaque with a dark `#2a2a2a` backdrop baked in** (the
+  Figma canvas); only the alignment reference (196:25) carried the light-grey studio
+  tone. The pots really are the Bloomling: an inner ceramic bowl inside a
+  **transparent glass cylinder** on a speckled stoneware base — the backdrop shows
+  through the glass.
+- **Decision — dark studio stage.** To honor the brief's actual goal ("set the stage
+  to match the backdrop so the glass blends seamlessly"), I sampled the renders'
+  baked backdrop (`#2a2a2a`) and made the preview stage a subtle dark gradient
+  (`#252525→#2f2f2f`). This is the tone the glass shows through, so it blends
+  perfectly. A light-grey stage would instead have exposed the dark glass interiors
+  and a dark cutout halo — i.e. *not* seamless. The dark studio panel is the only
+  colour/softness on the otherwise-white wireframe page, per the brief.
+
+## Compositing
+- **Pots stay opaque** (base layer; their dark bg == the stage, so square edges and
+  the glass interior blend with zero keying). **Plants are background-removed** to
+  transparent (keyed from the dark bg via a distance+chroma alpha in `sharp`), so
+  they overlay the pot with no square seam; residual dark edge fringe is invisible
+  against the dark stage.
+- **LAYOUT constants (single object in `index.html`).** Read from the Figma
+  alignment frames (plant `196:32` over pot `196:25`): both frames 396×396, plant
+  frame bottom **166px above** pot frame bottom, dx 0 → `plant.dy = -166`,
+  `sceneH = 396+166 = 562`. Verified by compositing at that offset in sharp
+  (`sw-*-332`): monstera/fern/pilea all seat correctly into the soil. Per-variant
+  overrides supported via `LAYOUT.perPot`/`LAYOUT.perPlant` (none needed — all pots
+  share identical framing: pot top y≈260, base bottom y≈684, cx centered; stem bases
+  y≈620–638).
+- **Frost/face clip.** The awake frost + green projected face + warm rim glow are
+  clipped to the glass rectangle, stored in `LAYOUT.glass` (scene-1x coords
+  `{top:291,left:107,width:182,height:185}`), positioned as % of the stage in JS.
+- **Bowl arrows cycle the 4 pot renders; plant arrows cycle the 6 plant renders**
+  (wrap-around). Browsing either keeps the pot **asleep**; touching personality
+  wakes it (frost + face + rim glow). All 10 renders are **preloaded** on load so
+  cycling is instant with no flicker.
+
+## Optimization
+- 2× PNG → WebP via `cwebp` (pots `-q 74`, plants `-q 72 -alpha_q 92 -m 6`). Sizes:
+  pots 5.6–7.0KB, plants 7.8–57.3KB (fern largest); **all well under the 150KB
+  target**, ~192KB for all 10. WebP-with-alpha is universally supported in 2026, so
+  no PNG fallback was shipped (documented here as the deliberate call).
+
+## Verification
+- jsdom: **0 runtime errors, 26/26** checks — self-hosted font/no CDN, default
+  pot-1/plant-1 with correct labels, LAYOUT-driven positions (plant top 0%, glass-fx
+  ~46%×~33% at ~51.8% top), all 10 images preloaded, old SVG pot fully removed,
+  cyclers wrap + keep-asleep across 4 pots / 6 plants, 8 presets, select-wakes,
+  per-preset face + amp phrase + talk dots, CTA done state.
+- Visual QA in `sharp`: seating sweep (terracotta+monstera, white+fern,
+  charcoal+pilea) and the WebP round-trip composite confirm a photoreal seated
+  result; an awake mock confirms the frost/face lands on the bowl at the LAYOUT
+  glass rect.

@@ -1,38 +1,34 @@
-# assets/ — drop-in photographic renders (optional)
+# assets/ — composited pot & plant renders (from Figma)
 
-The configurator draws the pot with CSS + inline SVG by default. If real
-renders exist here, the app swaps them in automatically **with zero code
-changes** — it probes for the files below on load and on every state change.
+Real renders pulled from Figma file `KLRJyy5g05eK4RgZ99zlqy`, page/section
+`196:31`, exported at 2× and optimized to WebP (all < 60KB, target < 150KB).
 
-## What the app looks for
+## Files
+| file | variant | Figma node |
+|---|---|---|
+| `pot-1.webp` | Matte white | 196:28 |
+| `pot-2.webp` | Sage | 196:15 |
+| `pot-3.webp` | Terracotta | 196:14 |
+| `pot-4.webp` | Charcoal | 196:13 |
+| `plant-1.webp` | Ficus | 196:12 |
+| `plant-2.webp` | Fern | 196:9 |
+| `plant-3.webp` | Basil | 196:10 |
+| `plant-4.webp` | Succulent | 196:26 |
+| `plant-5.webp` | Pilea | 196:11 |
+| `plant-6.webp` | Monstera | 196:7 |
 
-Per `(state, bowlVariant)`, in priority order:
+All are 792×792 (396 @2×). **Pots are opaque** (they keep the studio backdrop that
+shows through the transparent glass shell). **Plants are background-removed** to
+transparent so they overlay the pot cleanly.
 
-1. `pot-<state>-<bowlId>.png` — exact per-variant shell (best)
-2. `pot-<state>.png` — the **white** reference shell; non-white variants are
-   derived from it via a CSS tint overlay clipped to the bowl area
-3. *(neither present)* → the drawn CSS/SVG illustration
+## Compositing
+The stage/backdrop tone is sampled from the renders' baked background (`#2a2a2a`),
+so the opaque pot squares and the glass interior blend seamlessly into the stage,
+and the plant cutouts' anti-aliased edges have no visible halo.
 
-`<state>` ∈ `sleeping | awake`
-`<bowlId>` ∈ `white | sand | sage | terracotta | charcoal`
-
-Example filenames:
-```
-pot-sleeping.png            pot-awake.png              (white reference pair)
-pot-sleeping-sage.png       pot-awake-terracotta.png   (per-variant, optional)
-```
-
-## Image guidance (to match the drawn composition)
-
-- **Transparent PNG**, pot centered, sized to sit in a ~340×400 frame
-  (`background-size: contain; background-position: center bottom`).
-- Render the **pot shell only** (speckled stoneware base + ceramic bowl +
-  PDLC glass + rim). **Do not** bake in the plant or the projected face — those
-  stay as live vector overlays so plant choice and personality keep working.
-- `sleeping` = PDLC glass fully transparent (bowl visible).
-  `awake` = glass frosted; leave the green face out (the app projects it).
-- The camera arm is drawn as a vector overlay too; you can include it in the
-  render if you prefer, but the vector arm will still sit on top.
-
-Nothing here is required to ship — the derived versions make the whole flow
-work end-to-end today.
+Plant-over-pot placement follows the Figma alignment frames (nodes 196:32 plant /
+196:25 pot): both frames are 396×396 and the plant frame's bottom sits **166px
+above** the pot frame's bottom (dx 0). This lives in the single `LAYOUT` object in
+`index.html` (`plant.dy = -166`), with per-variant overrides available via
+`LAYOUT.perPot` / `LAYOUT.perPlant`. The awake frost/face is clipped to the glass
+rectangle, also stored in `LAYOUT.glass`.

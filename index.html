@@ -19,14 +19,15 @@
   /* ---------- wireframe tokens ---------- */
   :root{
     --bg:#ffffff;
-    --line:#e5e5e5;      /* light border */
-    --mid:#a3a3a3;       /* mid grey */
-    --dark:#525252;      /* dark grey text */
-    --ink:#171717;       /* near-black */
+    --line:#e5e5e5;
+    --mid:#a3a3a3;
+    --dark:#525252;
+    --ink:#171717;
     --soft:#d4d4d4;
     --ease:cubic-bezier(.4,0,.2,1);
-    /* colour ONLY lives inside the pot preview */
-    --glow:#ffd8a1;
+    /* studio stage tone — sampled from the exported renders' baked backdrop (#2a2a2a) */
+    --studio-top:#252525;
+    --studio-bot:#2f2f2f;
   }
 
   *{box-sizing:border-box}
@@ -60,25 +61,25 @@
   .scene{
     position:relative;
     width:100%;
-    max-width:420px;
+    max-width:400px;
     background:var(--bg);
     border:1px solid var(--line);
     border-radius:4px;
     overflow:hidden;
-    min-height:440px;
-    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    display:flex;flex-direction:column;align-items:center;
+    padding-bottom:2px;
   }
 
   /* speech bubble (flat / wireframe, but it's the pot's voice) */
   .bubble{
     position:relative;
-    margin:20px 18px 4px;
+    margin:16px 16px 2px;
     background:var(--bg);
     border:1px solid var(--mid);
     border-radius:4px;
     padding:12px 15px;
     font-size:14.5px;line-height:1.45;color:var(--ink);
-    max-width:360px;
+    max-width:340px;
     opacity:0;transform:translateY(6px);
     transition:opacity .4s var(--ease), transform .4s var(--ease);
     pointer-events:none;
@@ -90,145 +91,57 @@
   }
   .scene[data-awake="true"] .bubble{opacity:1;transform:translateY(0)}
 
-  .potbox{position:relative;width:min(320px,86%);height:380px;margin-top:auto}
-
-  /* --- everything below here is the POT PREVIEW: colour + softness allowed --- */
-
-  .aura{
-    position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
-    width:340px;height:340px;border-radius:50%;
-    background:radial-gradient(circle, rgba(255,214,161,.5) 0%, rgba(255,214,161,0) 62%);
-    opacity:.12;filter:blur(6px);
-    transition:opacity .5s var(--ease), transform .5s var(--ease);
-    z-index:0;
-  }
-  .scene[data-awake="true"] .aura{opacity:.85;transform:translate(-50%,-52%) scale(1.08)}
-
-  .layer{position:absolute;left:50%;transform:translateX(-50%)}
-
-  .shell-photo{
-    position:absolute;inset:0;z-index:1;opacity:0;
-    background-size:contain;background-position:center bottom;background-repeat:no-repeat;
-    transition:opacity .45s var(--ease);
-  }
-  .scene.has-photo .shell-photo{opacity:1}
-  .scene.has-photo .base,
-  .scene.has-photo .bowl,
-  .scene.has-photo .cavity,
-  .scene.has-photo .glass,
-  .scene.has-photo .rim{opacity:0}
-
-  /* stoneware base */
-  .base{
-    bottom:8px;width:216px;height:124px;z-index:2;
-    border-radius:34px 34px 96px 96px / 26px 26px 78px 78px;
-    background:
-      radial-gradient(circle at 22% 26%, rgba(0,0,0,.06) 0 1px, transparent 1.6px) 0 0/13px 13px,
-      radial-gradient(circle at 68% 62%, rgba(255,255,255,.5) 0 1px, transparent 1.6px) 6px 7px/15px 15px,
-      radial-gradient(circle at 40% 80%, rgba(120,90,60,.10) 0 1px, transparent 1.7px) 3px 2px/18px 18px,
-      linear-gradient(180deg,#ece1cd,#ddceb2);
-    box-shadow:inset 0 8px 18px -10px rgba(255,255,255,.7), inset 0 -14px 26px -14px rgba(90,66,40,.5), 0 22px 30px -22px rgba(90,66,40,.45);
-  }
-  .base::before{
-    content:"";position:absolute;left:50%;top:-2px;transform:translateX(-50%);
-    width:176px;height:20px;border-radius:50%;
-    background:linear-gradient(180deg, rgba(90,66,40,.16), rgba(90,66,40,0));
-  }
-
-  /* inner ceramic bowl */
-  .bowl{
-    bottom:92px;width:194px;height:184px;z-index:3;
-    border-radius:98px 98px 44px 44px / 90px 90px 38px 38px;
-    background:linear-gradient(180deg, var(--bowl-hi,#f6f2ea) 0%, var(--bowl-hi,#efe9dd) 46%, var(--bowl-lo,#e7dfce) 100%);
-    box-shadow:
-      inset 0 10px 22px -10px rgba(255,255,255,.75),
-      inset 0 -22px 34px -18px rgba(0,0,0,.16),
-      inset 0 0 0 1px rgba(255,255,255,.14);
-    transition:background .55s var(--ease);
-  }
-  .cavity{
-    top:6px;width:142px;height:42px;z-index:4;bottom:auto;
-    position:absolute;left:50%;transform:translateX(-50%);
-    border-radius:50%;
-    background:radial-gradient(ellipse at 50% 30%, #2e2a22 0%, #1c1a15 70%);
-    box-shadow:inset 0 6px 12px rgba(0,0,0,.55);
-  }
-  .bowl-tint{
-    bottom:92px;width:194px;height:184px;z-index:4;
-    border-radius:98px 98px 44px 44px / 90px 90px 38px 38px;
-    mix-blend-mode:multiply;opacity:0;pointer-events:none;
-    transition:opacity .45s var(--ease);
-  }
-  /* sensor rim light (warm) */
-  .rim{
-    top:-1px;width:150px;height:46px;z-index:5;bottom:auto;
-    position:absolute;left:50%;transform:translateX(-50%);
-    border-radius:50%;
-    border:2.5px solid rgba(255,216,161,.65);
-    box-shadow:0 0 10px 1px rgba(255,214,161,.4), inset 0 0 8px rgba(255,214,161,.35);
-    opacity:.5;
-    transition:opacity .5s var(--ease), box-shadow .5s var(--ease), border-color .5s var(--ease);
-  }
-  .scene[data-awake="true"] .rim{
-    opacity:1;border-color:rgba(255,224,178,.95);
-    box-shadow:0 0 22px 4px rgba(255,206,140,.7), inset 0 0 14px rgba(255,214,161,.6);
-    animation:rimpulse 3.4s ease-in-out infinite;
-  }
-  @keyframes rimpulse{0%,100%{box-shadow:0 0 22px 4px rgba(255,206,140,.55), inset 0 0 14px rgba(255,214,161,.5)}50%{box-shadow:0 0 30px 7px rgba(255,206,140,.8), inset 0 0 18px rgba(255,214,161,.7)}}
-
-  .plant{
-    bottom:114px;width:210px;height:238px;z-index:6;
-    display:flex;align-items:flex-end;justify-content:center;
-    pointer-events:none;
-    transition:opacity .3s var(--ease), transform .3s var(--ease);
-  }
-  .plant svg{display:block;filter:drop-shadow(0 10px 14px rgba(60,80,50,.18))}
-
-  /* PDLC glass shell */
-  .glass{
-    bottom:88px;width:224px;height:202px;z-index:7;
-    border-radius:112px 112px 50px 50px / 102px 102px 42px 42px;
-    background:linear-gradient(150deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.03) 30%, rgba(255,255,255,.10) 100%);
-    border:1px solid rgba(255,255,255,.35);
-    box-shadow:inset 0 2px 12px rgba(255,255,255,.4), inset 0 -10px 30px -10px rgba(120,110,90,.18);
-    -webkit-backdrop-filter:blur(0px) saturate(1);
-    backdrop-filter:blur(0px) saturate(1);
-    transition:background .5s var(--ease), backdrop-filter .5s var(--ease), -webkit-backdrop-filter .5s var(--ease), box-shadow .5s var(--ease), border-color .5s var(--ease);
+  /* ---------- studio stage (the ONLY colour + softness on the page) ---------- */
+  .stage{
+    position:relative;
+    width:100%;
+    aspect-ratio:396 / 562;               /* pot frame + plant lift, from LAYOUT */
+    background:linear-gradient(180deg,var(--studio-top),var(--studio-bot));
+    border-radius:3px;
     overflow:hidden;
   }
-  .glass::before{
-    content:"";position:absolute;top:-10%;left:8%;width:44%;height:130%;
-    background:linear-gradient(105deg, rgba(255,255,255,.5), rgba(255,255,255,0) 60%);
-    transform:rotate(8deg);border-radius:50%;opacity:.5;
-  }
-  .scene[data-awake="true"] .glass{
-    background:linear-gradient(155deg, rgba(255,251,244,.72) 0%, rgba(255,248,238,.6) 55%, rgba(252,243,230,.66) 100%);
-    border-color:rgba(255,255,255,.6);
-    -webkit-backdrop-filter:blur(7px) saturate(1.05);
-    backdrop-filter:blur(7px) saturate(1.05);
-    box-shadow:inset 0 2px 16px rgba(255,255,255,.6), 0 0 34px -6px rgba(255,206,140,.55);
-  }
+  .stage img{position:absolute;left:0;width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}
+  .stage .pot{bottom:0;z-index:1}
+  .stage .plant{top:0;z-index:2}          /* top/left set from LAYOUT in JS */
 
-  /* projected face (green) */
-  .face{
-    bottom:144px;width:150px;height:80px;z-index:8;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    opacity:0;transform:translateX(-50%) scale(.82);
-    transition:opacity .5s var(--ease) .05s, transform .5s var(--ease) .05s;
+  /* projected glowing face on the frosted glass — clipped to the glass area (LAYOUT) */
+  .glass-fx{
+    position:absolute;z-index:3;
+    border-radius:48% 48% 46% 46% / 34% 34% 46% 46%;
+    overflow:hidden;
+    opacity:0;transform:scale(.98);
+    transition:opacity .5s var(--ease), transform .5s var(--ease);
     pointer-events:none;
   }
-  .scene[data-awake="true"] .face{opacity:1;transform:translateX(-50%) scale(1)}
-  .face svg{overflow:visible}
+  .scene[data-awake="true"] .glass-fx{opacity:1;transform:scale(1)}
+  .frost{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg, rgba(232,236,240,.42), rgba(224,228,232,.30));
+    -webkit-backdrop-filter:blur(6px) saturate(1.02);
+    backdrop-filter:blur(6px) saturate(1.02);
+  }
+  .rimglow{
+    position:absolute;left:8%;right:8%;top:6%;height:26%;
+    border-radius:50%;
+    box-shadow:0 0 22px 5px rgba(255,206,140,.55);
+    background:radial-gradient(ellipse at 50% 0%, rgba(255,220,170,.5), rgba(255,220,170,0) 70%);
+    animation:rimpulse 3.6s ease-in-out infinite;
+  }
+  @keyframes rimpulse{0%,100%{box-shadow:0 0 20px 4px rgba(255,206,140,.45)}50%{box-shadow:0 0 30px 7px rgba(255,206,140,.7)}}
+  .face{
+    position:absolute;left:0;right:0;top:34%;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .face svg{overflow:visible;width:56%;height:auto}
   .eye{
     fill:#eafff2;
-    filter:drop-shadow(0 0 6px rgba(120,255,170,.95)) drop-shadow(0 0 16px rgba(60,220,130,.6));
+    filter:drop-shadow(0 0 5px rgba(120,255,170,.95)) drop-shadow(0 0 12px rgba(60,220,130,.6));
     transform-box:fill-box;transform-origin:center;
     transition:transform .4s var(--ease);
   }
   .scene[data-awake="true"] .eye{animation:blink 6s infinite}
   @keyframes blink{0%,94%,100%{transform:var(--eyeT,none) scaleY(1)}96.5%{transform:var(--eyeT,none) scaleY(.12)}}
-
-  .talk{margin-top:6px;display:flex;gap:5px;justify-content:center;height:8px}
+  .talk{margin-top:6%;display:flex;gap:5px;justify-content:center;height:8px}
   .talk i{
     width:6px;height:6px;border-radius:50%;background:#8affb0;display:block;
     box-shadow:0 0 6px rgba(90,230,140,.9);opacity:0;
@@ -238,20 +151,9 @@
   .talk i:nth-child(3){animation-delay:.32s}
   @keyframes talkp{0%,100%{opacity:.15;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 
-  /* projector camera arm */
-  .arm{position:absolute;inset:0;z-index:9;pointer-events:none}
-  .arm svg{width:100%;height:100%;overflow:visible;display:block}
-  .arm-stalk{fill:none;stroke:url(#armgrad);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 5px 9px rgba(80,60,40,.28))}
-  .arm-head rect{fill:url(#armgrad);stroke:rgba(255,255,255,.5);stroke-width:1}
-  .lens{fill:#2b2a26;transition:fill .5s var(--ease), filter .5s var(--ease)}
-  .scene[data-awake="true"] .lens{fill:#8bffb4;filter:drop-shadow(0 0 8px rgba(90,240,150,.95))}
-  .beam{fill:rgba(130,240,170,.16);opacity:0;transition:opacity .5s var(--ease)}
-  .scene[data-awake="true"] .beam{opacity:1}
-
-  /* state caption */
   .statecap{
     width:100%;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--mid);padding:12px 0 14px;
+    color:var(--mid);padding:12px 0 4px;
   }
   .statecap b{color:var(--ink);font-weight:600}
 
@@ -262,8 +164,7 @@
   }
   .cycler{
     display:inline-flex;align-items:center;gap:2px;
-    border:1px solid var(--mid);border-radius:3px;
-    background:var(--bg);
+    border:1px solid var(--mid);border-radius:3px;background:var(--bg);
   }
   .cyc-arrow{
     width:34px;height:36px;border:none;background:none;cursor:pointer;
@@ -272,29 +173,16 @@
   }
   .cyc-arrow:hover{background:#f5f5f5}
   .cyc-arrow:active{background:var(--line)}
-  .cyc-label{
-    font-size:13.5px;color:var(--dark);padding:0 4px;min-width:118px;text-align:center;
-    white-space:nowrap;
-  }
+  .cyc-label{font-size:13.5px;color:var(--dark);padding:0 4px;min-width:124px;text-align:center;white-space:nowrap}
   .cyc-label b{color:var(--ink);font-weight:600}
 
   /* ---------- personality ---------- */
   .personality{margin-top:clamp(36px,6vw,52px);text-align:center}
   .personality h2{font-size:20px}
   .sec-hint{color:var(--dark);font-size:13.5px;margin:6px 0 20px}
-
-  .preset-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
-    gap:10px;
-    text-align:left;
-  }
+  .preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;text-align:left}
   .preset{
-    border:1px solid var(--soft);
-    border-radius:4px;
-    background:var(--bg);
-    padding:12px 13px;
-    cursor:pointer;
+    border:1px solid var(--soft);border-radius:4px;background:var(--bg);padding:12px 13px;cursor:pointer;
     transition:border-color .15s var(--ease), background .15s var(--ease), color .15s var(--ease);
   }
   .preset:hover{border-color:var(--mid)}
@@ -302,14 +190,9 @@
   .preset .pline{font-size:12px;color:var(--dark);margin-top:3px;line-height:1.35}
   .preset[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
   .preset[aria-pressed="true"] .pline{color:var(--soft)}
-
-  /* fine-tune sliders */
   .finetune{margin-top:22px;text-align:left}
   .finetune[hidden]{display:none}
-  .ft-name{
-    font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);
-    text-align:center;margin-bottom:16px;
-  }
+  .ft-name{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);text-align:center;margin-bottom:16px}
   .ft-name b{color:var(--ink);font-weight:600}
   .ft-slider{margin:0 0 18px}
   .ft-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
@@ -319,13 +202,8 @@
     -webkit-appearance:none;appearance:none;width:100%;height:2px;border-radius:0;
     background:var(--soft);outline:none;cursor:pointer;margin:8px 0;
   }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:3px;
-    background:var(--bg);border:1.5px solid var(--ink);cursor:pointer;
-  }
-  input[type=range]::-moz-range-thumb{
-    width:15px;height:15px;border-radius:3px;background:var(--bg);border:1.5px solid var(--ink);cursor:pointer;
-  }
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:3px;background:var(--bg);border:1.5px solid var(--ink);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:3px;background:var(--bg);border:1.5px solid var(--ink);cursor:pointer}
   input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
   .ft-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mid)}
 
@@ -334,7 +212,7 @@
   .summary{font-size:13.5px;color:var(--dark);margin-bottom:16px}
   .summary b{color:var(--ink);font-weight:600}
   .order{
-    width:100%;max-width:420px;padding:15px 22px;border:1px solid var(--ink);border-radius:3px;cursor:pointer;
+    width:100%;max-width:400px;padding:15px 22px;border:1px solid var(--ink);border-radius:3px;cursor:pointer;
     background:var(--ink);color:#fff;font-size:15px;font-weight:600;letter-spacing:.2px;
     transition:background .2s var(--ease), color .2s var(--ease), transform .12s var(--ease);
   }
@@ -342,7 +220,6 @@
   .order:active{transform:scale(.99)}
   .order.done{background:var(--bg);color:var(--ink);cursor:default}
   .subnote{font-size:12.5px;color:var(--dark);margin-top:12px;min-height:16px}
-
   .burst{position:absolute;left:50%;top:14px;width:0;height:0;pointer-events:none}
   .burst i{position:absolute;width:6px;height:6px;background:var(--mid);opacity:0}
   .burst.go i{animation:fly .7s var(--ease) forwards}
@@ -352,7 +229,7 @@
 
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.001ms !important;animation-iteration-count:1 !important}
-    .scene,.glass,.face,.bubble{transition-duration:.2s}
+    .scene,.glass-fx,.bubble{transition-duration:.2s}
   }
 </style>
 </head>
@@ -368,37 +245,18 @@
     <div class="scene" id="scene" data-awake="false">
       <div class="bubble" id="bubble"><span class="q"></span></div>
 
-      <div class="potbox">
-        <div class="aura"></div>
-        <div class="shell-photo" id="shellPhoto" aria-hidden="true"></div>
-        <div class="layer base"></div>
-        <div class="layer bowl" id="bowl"></div>
-        <div class="cavity"></div>
-        <div class="layer bowl-tint" id="bowlTint" aria-hidden="true"></div>
-        <div class="layer plant" id="plant"></div>
-        <div class="rim"></div>
-        <div class="layer glass"></div>
-        <div class="layer face" id="face">
-          <svg width="150" height="70" viewBox="0 0 150 70" aria-hidden="true">
-            <path class="eye" id="eyeL" d="M20,35 Q40,14 60,35 Q40,50 20,35 Z"></path>
-            <path class="eye" id="eyeR" d="M90,35 Q110,14 130,35 Q110,50 90,35 Z"></path>
-          </svg>
-        </div>
-        <div class="arm" aria-hidden="true">
-          <svg viewBox="0 0 340 400">
-            <defs>
-              <linearGradient id="armgrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#f3ecdf"/>
-                <stop offset="1" stop-color="#d7cbb2"/>
-              </linearGradient>
-            </defs>
-            <path class="beam" d="M170,66 L138,214 L202,214 Z"></path>
-            <path class="arm-stalk" d="M262,322 C 280,262 276,150 214,96 C 198,82 182,70 172,62"></path>
-            <g class="arm-head" transform="translate(170 54)">
-              <rect x="-19" y="-13" width="38" height="26" rx="4"></rect>
-              <circle class="lens" cx="0" cy="10" r="6"></circle>
-            </g>
-          </svg>
+      <div class="stage" id="stage">
+        <img class="pot" id="potImg" alt="Bloomling pot" decoding="async">
+        <img class="plant" id="plantImg" alt="Plant" decoding="async">
+        <div class="glass-fx" id="glassfx">
+          <div class="frost"></div>
+          <div class="rimglow"></div>
+          <div class="face" id="face">
+            <svg viewBox="0 0 150 70" aria-hidden="true">
+              <path class="eye" id="eyeL" d="M20,35 Q40,14 60,35 Q40,50 20,35 Z"></path>
+              <path class="eye" id="eyeR" d="M90,35 Q110,14 130,35 Q110,50 90,35 Z"></path>
+            </svg>
+          </div>
         </div>
       </div>
 
@@ -425,7 +283,6 @@
     <h2>Personality</h2>
     <div class="sec-hint">Pick a character. This wakes your Bloomling.</div>
     <div class="preset-grid" id="preset-grid"></div>
-
     <div class="finetune" id="finetune" hidden>
       <div class="ft-name">Fine-tune <b id="ft-name">Friendly</b></div>
       <div id="sliders"></div>
@@ -447,60 +304,46 @@
 (function(){
   "use strict";
 
-  /* ================= pot data ================= */
+  /* ============================================================
+     LAYOUT — canonical compositing spec, read from Figma frames.
+     Alignment frames (node 196:32 plant over 196:25 pot): both
+     frames are 396x396; the plant frame's bottom sits 166px above
+     the pot frame's bottom (dx 0). Everything is in 1x (396) units.
+     `glass` = the glass-shell rectangle (for clipping the awake
+     frost/face), measured from the pot renders. Per-variant
+     overrides live in perPot / perPlant.
+     ============================================================ */
+  var LAYOUT = {
+    frame: 396,
+    plant: { dx: 0, dy: -166 },            // plant frame offset relative to pot frame
+    sceneW: 396,
+    sceneH: 562,                           // frame + |plant.dy|  (396 + 166)
+    glass: { top: 291, left: 107, width: 182, height: 185 },  // in scene(1x) coords
+    perPot: {},                            // e.g. charcoal:{ glass:{...} } — none needed (identical framing)
+    perPlant: {}                           // e.g. succulent:{ dy:-140 } — none needed
+  };
+
+  /* ---------- variants (real Figma renders) ---------- */
+  // Labels: Figma layer names were auto-generated export strings, so labels were
+  // assigned by visual identification (logged in DECISIONS.md).
   var bowls = [
-    {id:"white",     name:"Matte white", hi:"#f6f2ea", lo:"#e9e1d2"},
-    {id:"sand",      name:"Warm sand",   hi:"#ecd6ac", lo:"#dcbe8c"},
-    {id:"sage",      name:"Sage",        hi:"#c2ccab", lo:"#a6b389"},
-    {id:"terracotta",name:"Terracotta",  hi:"#d59066", lo:"#bf7245"},
-    {id:"charcoal",  name:"Charcoal",    hi:"#585761", lo:"#3f3e46"}
+    { id:"white",      name:"Matte white", file:"assets/pot-1.webp" },  // Figma 196:28
+    { id:"sage",       name:"Sage",        file:"assets/pot-2.webp" },  // Figma 196:15
+    { id:"terracotta", name:"Terracotta",  file:"assets/pot-3.webp" },  // Figma 196:14
+    { id:"charcoal",   name:"Charcoal",    file:"assets/pot-4.webp" }   // Figma 196:13
   ];
-
-  var G1="#5f9a63", G2="#3f7a4d", G3="#4d8a58", STEM="#5c7d4f";
-  function leaf(cx,cy,rot,w,h,fill){
-    return '<path transform="translate('+cx+' '+cy+') rotate('+rot+')" fill="'+fill+'" d="M0,0 C '+w+','+(-h*0.35)+' '+(w*0.8)+','+(-h)+' 0,'+(-h)+' C '+(-w*0.8)+','+(-h)+' '+(-w)+','+(-h*0.35)+' 0,0 Z"/>';
-  }
-  function monsteraLeaf(cx,cy,rot,s,fill){
-    var d="M0,10 C -46,-6 -58,-58 -30,-92 C -24,-80 -18,-84 -14,-96 C -10,-84 -4,-86 0,-100 C 4,-86 10,-84 14,-96 C 18,-84 24,-80 30,-92 C 58,-58 46,-6 0,10 Z";
-    return '<path transform="translate('+cx+' '+cy+') rotate('+rot+') scale('+s+')" fill="'+fill+'" d="'+d+'"/>';
-  }
-  function succRosette(cx,cy){
-    var out="", n=9, i, rot, len, w, fill;
-    for(i=0;i<n;i++){
-      rot=(i-(n-1)/2)*22; len=(i%2===0)?86:70; w=26; fill=(i%2===0)?G3:G2;
-      out+='<path transform="translate('+cx+' '+cy+') rotate('+rot+')" fill="'+fill+'" d="M0,0 C '+w+','+(-len*0.3)+' '+(w*0.55)+','+(-len)+' 0,'+(-len)+' C '+(-w*0.55)+','+(-len)+' '+(-w)+','+(-len*0.3)+' 0,0 Z"/>';
-    }
-    out+='<path transform="translate('+cx+' '+(cy-4)+')" fill="'+G1+'" d="M0,0 C 16,-14 10,-46 0,-52 C -10,-46 -16,-14 0,0 Z"/>';
-    return out;
-  }
-  function frond(cx,cy,rot,len,fill){
-    var out='<g transform="translate('+cx+' '+cy+') rotate('+rot+')">';
-    out+='<path d="M0,0 C 4,'+(-len*0.5)+' 2,'+(-len*0.85)+' 0,'+(-len)+'" stroke="'+STEM+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
-    var k,y,ll;
-    for(k=1;k<=7;k++){
-      y=-len*(k/8); ll=18*(1-k/9)+8;
-      out+='<path fill="'+fill+'" d="M0,'+y+' q '+ll+','+(-ll*0.5)+' '+(ll*0.4)+','+(-ll*0.9)+' q '+(-ll*0.7)+','+(ll*0.3)+' '+(-ll*0.4)+','+(ll*0.9)+' Z"/>';
-      out+='<path fill="'+fill+'" d="M0,'+y+' q '+(-ll)+','+(-ll*0.5)+' '+(-ll*0.4)+','+(-ll*0.9)+' q '+(ll*0.7)+','+(ll*0.3)+' '+(ll*0.4)+','+(ll*0.9)+' Z"/>';
-    }
-    out+='</g>'; return out;
-  }
-  function basilLeaf(cx,cy,rot,s){
-    s=s||1;
-    return '<path transform="translate('+cx+' '+cy+') rotate('+rot+') scale('+s+')" fill="'+(rot<0?G2:G3)+'" d="M0,0 C 22,-6 26,-30 0,-40 C -26,-30 -22,-6 0,0 Z"/>';
-  }
   var plants = [
-    { id:"monstera", name:"Monstera", svg:'<g><path d="M108,250 C104,205 100,168 100,150 h20 c0,18 -4,55 -8,100 Z" fill="'+STEM+'"/>'+monsteraLeaf(72,150,-26,0.9,G2)+monsteraLeaf(148,150,26,0.9,G3)+monsteraLeaf(110,120,0,1.05,G1)+'</g>' },
-    { id:"ficus", name:"Ficus", svg:'<g><path d="M107,250 C104,200 102,150 104,96 h12 c2,54 0,104 -3,154 Z" fill="'+STEM+'"/>'+leaf(108,150,-42,30,64,G2)+leaf(112,120,40,30,66,G3)+leaf(104,110,-30,28,60,G1)+leaf(116,86,22,26,58,G2)+leaf(110,64,0,26,60,G1)+'</g>' },
-    { id:"succulent", name:"Succulent", svg:'<g>'+succRosette(110,196)+'</g>' },
-    { id:"fern", name:"Fern", svg:'<g>'+frond(110,196,-30,150,G2)+frond(110,196,-12,168,G1)+frond(110,196,12,168,G3)+frond(110,196,30,150,G2)+'</g>' },
-    { id:"basil", name:"Basil", svg:'<g><path d="M110,250 C108,220 108,190 110,168 M110,200 l-22,-14 M110,196 l22,-16 M110,176 l-20,-16 M110,172 l20,-14" stroke="'+STEM+'" stroke-width="5" fill="none" stroke-linecap="round"/>'+basilLeaf(86,178,-38)+basilLeaf(134,176,38)+basilLeaf(88,156,-30)+basilLeaf(132,154,30)+basilLeaf(110,150,0,1.1)+basilLeaf(96,140,-16)+basilLeaf(124,138,16)+'</g>' }
+    { id:"ficus",     name:"Ficus",     file:"assets/plant-1.webp" },   // Figma 196:12
+    { id:"fern",      name:"Fern",      file:"assets/plant-2.webp" },   // Figma 196:9
+    { id:"basil",     name:"Basil",     file:"assets/plant-3.webp" },   // Figma 196:10
+    { id:"succulent", name:"Succulent", file:"assets/plant-4.webp" },   // Figma 196:26
+    { id:"pilea",     name:"Pilea",     file:"assets/plant-5.webp" },   // Figma 196:11
+    { id:"monstera",  name:"Monstera",  file:"assets/plant-6.webp" }    // Figma 196:7
   ];
 
-  /* ================= personality model (canonical — mirror into the app) =================
-     8 presets. Every preset has Chattiness (quiet<->talkative) plus 1-2 preset-specific
-     sliders. `eyes` = projected-face expression. `phrases` = base line per chattiness
-     level (0 quiet, 1 measured, 2 talkative). `amp` = variant used when the signature
-     slider (the one flagged amp:true) is at its max position. {p} = selected plant name. */
+  /* ============================================================
+     Personality model (canonical — mirror into the app prototype)
+     ============================================================ */
   var presets = [
     { id:"friendly", name:"Friendly", line:"Easygoing and always happy to see you",
       eyes:{l:"rotate(-10deg) scaleY(.9)", r:"rotate(10deg) scaleY(.9)"},
@@ -589,154 +432,117 @@
       amp:"You arrive. The river greets the sea. A small leaf turns the whole plant toward light. What is watered, grows. What is loved, stays. ...Also, welcome home." }
   ];
 
-  /* ================= state ================= */
-  var state = { bowl:0, plant:1, preset:-1, chat:1, ft:{} };
+  /* ---------- state ---------- */
+  var state = { bowl:0, plant:0, preset:-1, chat:1, ft:{}, awake:false };
   presets.forEach(function(p){ state.ft[p.id] = p.sliders.map(function(){ return 1; }); });
 
-  var scene = document.getElementById("scene");
-  var bowlEl = document.getElementById("bowl");
-  var plantEl = document.getElementById("plant");
-  var bubbleQ = document.querySelector("#bubble .q");
-  var statecap = document.getElementById("statecap");
-  var shellPhoto = document.getElementById("shellPhoto");
-  var bowlTint = document.getElementById("bowlTint");
+  var scene=document.getElementById("scene");
+  var potImg=document.getElementById("potImg");
+  var plantImg=document.getElementById("plantImg");
+  var glassfx=document.getElementById("glassfx");
+  var bubbleQ=document.querySelector("#bubble .q");
+  var statecap=document.getElementById("statecap");
 
   function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
   function wrapIdx(v,n){return (v%n+n)%n;}
+  function pct(n,d){return (n/d*100)+"%";}
 
-  /* ---- pot rendering ---- */
-  function renderBowl(){
-    var b = bowls[state.bowl];
-    bowlEl.style.setProperty("--bowl-hi", b.hi);
-    bowlEl.style.setProperty("--bowl-lo", b.lo);
-    document.getElementById("bowl-val").textContent = b.name;
+  /* ---------- preload every render so cycling is instant ---------- */
+  function preload(){
+    bowls.concat(plants).forEach(function(v){ var im=new Image(); im.src=v.file; });
+  }
+
+  /* ---------- pot + plant rendering (image composite, LAYOUT-driven) ---------- */
+  function renderPot(){
+    var b=bowls[state.bowl];
+    potImg.src=b.file;
+    document.getElementById("bowl-val").textContent=b.name;
+    var g=(LAYOUT.perPot[b.id] && LAYOUT.perPot[b.id].glass) || LAYOUT.glass;
+    glassfx.style.top=pct(g.top,LAYOUT.sceneH);
+    glassfx.style.left=pct(g.left,LAYOUT.sceneW);
+    glassfx.style.width=pct(g.width,LAYOUT.sceneW);
+    glassfx.style.height=pct(g.height,LAYOUT.sceneH);
   }
   function renderPlant(){
-    var p = plants[state.plant];
-    plantEl.style.opacity="0"; plantEl.style.transform="translateX(-50%) translateY(6px)";
-    setTimeout(function(){
-      plantEl.innerHTML = '<svg width="220" height="250" viewBox="0 0 220 250" aria-hidden="true">'+p.svg+'</svg>';
-      plantEl.style.opacity="1"; plantEl.style.transform="translateX(-50%)";
-    },150);
-    document.getElementById("plant-val").textContent = p.name;
+    var p=plants[state.plant];
+    plantImg.src=p.file;
+    document.getElementById("plant-val").textContent=p.name;
+    var ov=LAYOUT.perPlant[p.id]||{};
+    var dy=LAYOUT.plant.dy + (ov.dy||0);
+    var dx=LAYOUT.plant.dx + (ov.dx||0);
+    plantImg.style.top=pct((LAYOUT.sceneH-LAYOUT.frame)+dy, LAYOUT.sceneH);
+    plantImg.style.left=pct(dx, LAYOUT.sceneW);
   }
 
-  /* ---- asset-swap: real renders in assets/ replace the derived CSS/SVG shell ---- */
-  var ASSET_BASE="assets/", probeCache={}, potToken=0;
-  function probe(url){
-    if(probeCache[url]!==undefined) return probeCache[url];
-    var p=new Promise(function(res){var im=new Image();im.onload=function(){res(true)};im.onerror=function(){res(false)};im.src=url;});
-    probeCache[url]=p; return p;
-  }
-  function updatePot(){
-    var st=state.awake?"awake":"sleeping", b=bowls[state.bowl];
-    var cands=[{url:ASSET_BASE+"pot-"+st+"-"+b.id+".png",tint:false},{url:ASSET_BASE+"pot-"+st+".png",tint:b.id!=="white"}];
-    var my=++potToken;
-    (function tryNext(i){
-      if(i>=cands.length){ if(my===potToken) applyPhoto(null,false); return; }
-      probe(cands[i].url).then(function(ok){
-        if(my!==potToken) return;
-        if(ok) applyPhoto(cands[i].url,cands[i].tint); else tryNext(i+1);
-      });
-    })(0);
-  }
-  function applyPhoto(url,tint){
-    if(url){
-      shellPhoto.style.backgroundImage="url('"+url+"')"; scene.classList.add("has-photo");
-      if(tint){ var b=bowls[state.bowl]; bowlTint.style.background="linear-gradient(180deg,"+b.hi+","+b.lo+")"; bowlTint.style.opacity="1"; }
-      else bowlTint.style.opacity="0";
-    } else { scene.classList.remove("has-photo"); bowlTint.style.opacity="0"; }
-  }
-
-  /* ---- sleep / wake ---- */
+  /* ---------- sleep / wake ---------- */
   function setAwake(on){
-    state.awake = on;
+    state.awake=on;
     scene.setAttribute("data-awake", on?"true":"false");
     statecap.innerHTML = on ? 'awake &middot; <b>glass frosted</b>' : 'asleep &middot; glass clear';
     if(on) renderFace();
-    updatePot();
   }
 
-  /* ---- cyclers ---- */
-  function cycle(picker, dir){
-    if(picker==="bowl"){ state.bowl = wrapIdx(state.bowl+dir, bowls.length); renderBowl(); }
-    else { state.plant = wrapIdx(state.plant+dir, plants.length); renderPlant(); }
-    setAwake(false);          // browsing bowl/plant => pot asleep
+  /* ---------- cyclers ---------- */
+  function cycle(picker,dir){
+    if(picker==="bowl"){ state.bowl=wrapIdx(state.bowl+dir,bowls.length); renderPot(); }
+    else { state.plant=wrapIdx(state.plant+dir,plants.length); renderPlant(); }
+    setAwake(false);                  // browsing bowl/plant => pot asleep
     renderSummary();
   }
 
-  /* ---- personality ---- */
+  /* ---------- personality ---------- */
   function buildPresets(){
-    var grid = document.getElementById("preset-grid");
+    var grid=document.getElementById("preset-grid");
     presets.forEach(function(p,i){
       var el=document.createElement("button");
-      el.className="preset"; el.type="button";
-      el.setAttribute("aria-pressed","false");
+      el.className="preset"; el.type="button"; el.setAttribute("aria-pressed","false");
       el.innerHTML='<div class="pname">'+p.name+'</div><div class="pline">'+p.line+'</div>';
       el.addEventListener("click", function(){ selectPreset(i); });
       grid.appendChild(el);
     });
   }
   function selectPreset(i){
-    state.preset = i;
-    var cards = document.querySelectorAll("#preset-grid .preset");
-    cards.forEach(function(c,ci){ c.setAttribute("aria-pressed", ci===i?"true":"false"); });
-    document.getElementById("ft-name").textContent = presets[i].name;
+    state.preset=i;
+    document.querySelectorAll("#preset-grid .preset").forEach(function(c,ci){ c.setAttribute("aria-pressed", ci===i?"true":"false"); });
+    document.getElementById("ft-name").textContent=presets[i].name;
     buildSliders();
-    document.getElementById("finetune").hidden = false;
+    document.getElementById("finetune").hidden=false;
     setAwake(true);
     renderSummary();
   }
   function buildSliders(){
-    var host = document.getElementById("sliders");
-    var p = presets[state.preset];
-    var html = sliderMarkup("chat","Chattiness","quiet","talkative", state.chat);
-    p.sliders.forEach(function(s,idx){
-      html += sliderMarkup("ft"+idx, s.label, s.left, s.right, state.ft[p.id][idx]);
-    });
-    host.innerHTML = html;
-    host.querySelectorAll("input[type=range]").forEach(function(inp){
-      inp.addEventListener("input", onSlider);
-    });
+    var host=document.getElementById("sliders"), p=presets[state.preset];
+    var html=sliderMarkup("chat","Chattiness","quiet","talkative",state.chat);
+    p.sliders.forEach(function(s,idx){ html+=sliderMarkup("ft"+idx,s.label,s.left,s.right,state.ft[p.id][idx]); });
+    host.innerHTML=html;
+    host.querySelectorAll("input[type=range]").forEach(function(inp){ inp.addEventListener("input",onSlider); });
     updatePositions();
   }
   function sliderMarkup(id,label,left,right,val){
     return '<div class="ft-slider">'+
       '<div class="ft-head"><span class="ft-label">'+label+'</span><span class="ft-pos" data-for="'+id+'"></span></div>'+
       '<input type="range" min="0" max="2" step="1" value="'+val+'" id="s-'+id+'" data-id="'+id+'" aria-label="'+label+'">'+
-      '<div class="ft-ends"><span>'+left+'</span><span>'+right+'</span></div>'+
-    '</div>';
+      '<div class="ft-ends"><span>'+left+'</span><span>'+right+'</span></div></div>';
   }
   function onSlider(e){
-    var id = e.target.getAttribute("data-id");
-    var v = parseInt(e.target.value,10);
-    if(id==="chat"){ state.chat=v; }
-    else { var idx=parseInt(id.slice(2),10); state.ft[presets[state.preset].id][idx]=v; }
+    var id=e.target.getAttribute("data-id"), v=parseInt(e.target.value,10);
+    if(id==="chat"){ state.chat=v; } else { state.ft[presets[state.preset].id][parseInt(id.slice(2),10)]=v; }
     if(!state.awake) setAwake(true);
     renderFace(); updatePositions(); renderSummary();
   }
   function updatePositions(){
-    var p = presets[state.preset]; if(!p) return;
-    var names3=["left","mid","right"];
+    var p=presets[state.preset]; if(!p) return;
     setPos("chat", ["quiet","measured","talkative"][state.chat]);
-    p.sliders.forEach(function(s,idx){
-      var v=state.ft[p.id][idx];
-      var lbl = v===0?s.left : v===2?s.right : "balanced";
-      setPos("ft"+idx, lbl);
-    });
+    p.sliders.forEach(function(s,idx){ var v=state.ft[p.id][idx]; setPos("ft"+idx, v===0?s.left:v===2?s.right:"balanced"); });
   }
-  function setPos(id,text){
-    var el=document.querySelector('.ft-pos[data-for="'+id+'"]');
-    if(el) el.textContent=text;
-  }
+  function setPos(id,text){ var el=document.querySelector('.ft-pos[data-for="'+id+'"]'); if(el) el.textContent=text; }
 
   function renderFace(){
     if(state.preset<0) return;
-    var p = presets[state.preset];
+    var p=presets[state.preset];
     var eL=document.getElementById("eyeL"), eR=document.getElementById("eyeR");
-    eL.style.setProperty("--eyeT", p.eyes.l); eL.style.transform=p.eyes.l;
-    eR.style.setProperty("--eyeT", p.eyes.r); eR.style.transform=p.eyes.r;
-
+    eL.style.setProperty("--eyeT",p.eyes.l); eL.style.transform=p.eyes.l;
+    eR.style.setProperty("--eyeT",p.eyes.r); eR.style.transform=p.eyes.r;
     var face=document.getElementById("face");
     var talk=face.querySelector(".talk"); if(talk) talk.remove();
     if(state.chat>0){
@@ -751,50 +557,39 @@
   function renderPhrase(){
     if(state.preset<0){ bubbleQ.textContent=""; return; }
     var p=presets[state.preset], txt;
-    var sigIdx = p.sliders.findIndex(function(s){ return s.amp; });
-    if(sigIdx>-1 && state.ft[p.id][sigIdx]===2){ txt = p.amp; }
-    else { txt = p.phrases[state.chat]; }
-    bubbleQ.textContent = txt.replace(/\{p\}/g, plants[state.plant].name);
+    var sigIdx=p.sliders.findIndex(function(s){ return s.amp; });
+    txt=(sigIdx>-1 && state.ft[p.id][sigIdx]===2) ? p.amp : p.phrases[state.chat];
+    bubbleQ.textContent=txt.replace(/\{p\}/g, plants[state.plant].name);
   }
-
   function renderSummary(){
-    var s = 'Your Bloomling: <b>'+bowls[state.bowl].name+'</b> bowl &middot; <b>'+plants[state.plant].name+'</b>';
+    var s='Your Bloomling: <b>'+bowls[state.bowl].name+'</b> bowl &middot; <b>'+plants[state.plant].name+'</b>';
     s += state.preset<0 ? ' &middot; <span>choose a character</span>' : ' &middot; <b>'+presets[state.preset].name+'</b>';
-    document.getElementById("summary").innerHTML = s;
+    document.getElementById("summary").innerHTML=s;
   }
 
-  /* ================= wiring ================= */
-  renderBowl(); renderPlant(); buildPresets(); renderSummary(); updatePot();
+  /* ---------- wiring ---------- */
+  preload();
+  renderPot(); renderPlant(); buildPresets(); renderSummary();
 
   document.querySelectorAll(".cyc-arrow").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      cycle(btn.getAttribute("data-picker"), parseInt(btn.getAttribute("data-dir"),10));
-    });
+    btn.addEventListener("click", function(){ cycle(btn.getAttribute("data-picker"), parseInt(btn.getAttribute("data-dir"),10)); });
   });
-
-  // touching the personality section wakes the pot (once a preset exists)
   document.getElementById("personality").addEventListener("pointerdown", function(){
     if(state.preset>=0 && !state.awake) setAwake(true);
   });
 
-  var order = document.getElementById("order");
+  var order=document.getElementById("order");
   order.addEventListener("click", function(){
     if(order.classList.contains("done")) return;
     order.classList.add("done");
-    order.textContent = "Reserved ✓ — we'll be in touch";
-    document.getElementById("subnote").textContent = "Your Bloomling is on the list. It's already excited. (It says it isn't.)";
+    order.textContent="Reserved ✓ — we'll be in touch";
+    document.getElementById("subnote").textContent="Your Bloomling is on the list. It's already excited. (It says it isn't.)";
     burst();
   });
   function burst(){
-    var host=document.getElementById("burst"); host.innerHTML="";
-    var N=12,i;
-    for(i=0;i<N;i++){
-      var s=document.createElement("i");
-      var ang=(Math.PI*2)*(i/N), dist=34+(i%3)*12;
-      s.style.setProperty("--dx",Math.cos(ang)*dist+"px");
-      s.style.setProperty("--dy",Math.sin(ang)*dist+"px");
-      host.appendChild(s);
-    }
+    var host=document.getElementById("burst"); host.innerHTML=""; var N=12,i;
+    for(i=0;i<N;i++){ var s=document.createElement("i"); var a=(Math.PI*2)*(i/N), d=34+(i%3)*12;
+      s.style.setProperty("--dx",Math.cos(a)*d+"px"); s.style.setProperty("--dy",Math.sin(a)*d+"px"); host.appendChild(s); }
     void host.offsetWidth; host.classList.add("go");
     setTimeout(function(){ host.classList.remove("go"); },800);
   }
